@@ -1,9 +1,12 @@
 /**
  * Turns blockchain events into emails for the buyer, supplier and arbiter.
  *
- * Each round records due reminders, reads new events from the escrow and its coin, and sends the
- * waiting emails. Progress and unsent messages are saved, so nothing is lost when the program stops
- * or the email provider fails. The program that runs these rounds is scripts/notifier.ts.
+ * Each round reads new events from the escrow and its coin and sends the waiting emails. Once an
+ * hour, it also records due reminders. From the events it keeps a list of the orders that still
+ * hold money, so that it never has to ask the network about all orders.
+ *
+ * Progress and unsent messages are saved, so nothing is lost when the program stops or the email
+ * provider fails. The program that runs these rounds is scripts/notifier.ts.
  */
 
 import { erc20Abi, formatUnits, isAddressEqual, type Address, type PublicClient } from "viem";
@@ -21,8 +24,15 @@ interface PendingMessage {
   text: string;
 }
 
+/** An order whose money is still in the escrow. */
+interface OpenOrder extends Record<Role, Address> {
+  /** Delivered, and the buyer may still need a reminder. */
+  needsReminder: boolean;
+}
+
 interface State {
   nextBlock: string;
+  openOrders: Record<string, OpenOrder>;
   /** Emails are looked up when sending, so this file holds no addresses. */
   pending: PendingMessage[];
 }
@@ -39,6 +49,8 @@ export interface NotifierOptions {
   confirmations?: bigint;
   /** Records due reminders on the blockchain. Without it, the notifier only sends emails. */
   recordReminder?: (orderId: bigint) => Promise<void>;
+  /** Time between two searches for due reminders. One hour by default. */
+  reminderCheckMs?: number;
   log?: (message: string) => void;
 }
 
@@ -54,6 +66,7 @@ export class Notifier {
   readonly #options: NotifierOptions;
   readonly #log: (message: string) => void;
   #state: State;
+  #nextReminderCheck = 0;
   #coin?: { address: Address; symbol: string; decimals: number };
 
   constructor(options: NotifierOptions) {
@@ -61,6 +74,7 @@ export class Notifier {
     this.#log = options.log ?? console.log;
     this.#state = readJson(options.statePath, {
       nextBlock: String(options.startBlock ?? 0n),
+      openOrders: {},
       pending: [],
     });
   }
@@ -69,20 +83,31 @@ export class Notifier {
     return this.#state.pending.length;
   }
 
-  /** One round: record due reminders, read new events, send what is waiting. */
+  /** One round: read new events, record due reminders, send what is waiting. */
   async run(): Promise<void> {
-    await this.#recordDueReminders();
     await this.#readEvents();
+    if (await this.#recordDueReminders()) {
+      await this.#readEvents();
+    }
     await this.#sendPending();
   }
 
-  async #recordDueReminders(): Promise<void> {
-    const { client, recordReminder } = this.#options;
-    if (!recordReminder) {
-      return;
+  /** Returns whether any reminder was recorded. */
+  async #recordDueReminders(): Promise<boolean> {
+    const { client, recordReminder, reminderCheckMs = 60 * 60 * 1000 } = this.#options;
+    const startedAt = Date.now();
+    const waiting = Object.keys(this.#state.openOrders).filter(
+      (orderId) => this.#state.openOrders[orderId]!.needsReminder,
+    );
+    if (!recordReminder || startedAt < this.#nextReminderCheck || waiting.length === 0) {
+      return false;
     }
+
     const { timestamp } = await client.getBlock();
-    for await (const [orderId, order] of this.#orders()) {
+    let recorded = false;
+    let failed = false;
+    for (const orderId of waiting.map(BigInt)) {
+      const order = await this.#readOrder(orderId);
       const due =
         order.status === Status.Delivered &&
         order.reminders < REQUIRED_REMINDERS &&
@@ -92,10 +117,15 @@ export class Notifier {
       }
       try {
         await recordReminder(orderId);
+        recorded = true;
       } catch (error) {
+        failed = true;
         this.#log(`Order ${orderId}: reminder not recorded, will retry. ${errorText(error)}`);
       }
     }
+    // After a failure, the next round tries again instead of waiting for the full interval.
+    this.#nextReminderCheck = failed ? 0 : startedAt + reminderCheckMs;
+    return recorded;
   }
 
   async #readEvents(): Promise<void> {
@@ -140,6 +170,7 @@ export class Notifier {
       };
 
       for (const log of escrowEvents) {
+        await this.#track(log.eventName, log.args.orderId, log.args);
         const content = await this.#describe(log, coin);
         if (content) {
           add(log, log.args.orderId, content.subject, content.text);
@@ -155,15 +186,15 @@ export class Notifier {
           : affectsAll
             ? "The escrow contract's funds"
             : `The wallet ${account}`;
-        for await (const [orderId, order] of this.#orders()) {
+        for (const [orderId, order] of Object.entries(this.#state.openOrders)) {
           const party = ROLES.find((role) => account && isAddressEqual(order[role], account));
-          if (!isOpen(order) || !(affectsAll || party)) {
+          if (!affectsAll && !party) {
             continue;
           }
           const who = party && !affectsAll ? ` It belongs to the ${party}.` : "";
           add(
             log,
-            orderId,
+            BigInt(orderId),
             lifted ? "coin freeze lifted" : "coin freeze",
             lifted
               ? `${scope} can move again.${who}`
@@ -181,6 +212,45 @@ export class Notifier {
     }
   }
 
+  /** Keeps the list of open orders up to date. Reading the same event twice is harmless. */
+  async #track(eventName: string, orderId: bigint, args: object): Promise<void> {
+    const { openOrders } = this.#state;
+    const id = String(orderId);
+    const setNeedsReminder = (needsReminder: boolean) => {
+      if (openOrders[id]) {
+        openOrders[id].needsReminder = needsReminder;
+      }
+    };
+
+    switch (eventName) {
+      case "OrderFunded": {
+        const { buyer, supplier, arbiter } = await this.#readOrder(orderId);
+        openOrders[id] = { buyer, supplier, arbiter, needsReminder: false };
+        break;
+      }
+      case "DeliveryMarked":
+        setNeedsReminder(true);
+        break;
+      case "ReminderRecorded":
+        setNeedsReminder("number" in args && Number(args.number) < REQUIRED_REMINDERS);
+        break;
+      case "PaymentReleased":
+      case "DisputeOpened":
+        setNeedsReminder(false);
+        break;
+      case "OrderRefunded":
+        delete openOrders[id];
+        break;
+      case "Withdrawn": {
+        const { supplierDue, buyerDue } = await this.#readOrder(orderId);
+        if (supplierDue + buyerDue === 0n) {
+          delete openOrders[id];
+        }
+        break;
+      }
+    }
+  }
+
   async #describe(
     log: { eventName: string; args: Record<string, unknown>; blockNumber: bigint },
     coin: { address: Address; symbol: string; decimals: number },
@@ -192,13 +262,8 @@ export class Notifier {
 
     switch (log.eventName) {
       case "OrderFunded": {
-        const { client, escrow } = this.#options;
-        const order = await client.readContract({
-          address: escrow,
-          abi: escrowAbi,
-          functionName: "getOrder",
-          args: [log.args.orderId as bigint],
-        });
+        const { escrow } = this.#options;
+        const order = await this.#readOrder(log.args.orderId as bigint);
         return {
           subject: "deposit locked",
           text:
@@ -286,18 +351,13 @@ export class Notifier {
     }
   }
 
-  async *#orders() {
-    const { client, escrow } = this.#options;
-    const contract = { address: escrow, abi: escrowAbi } as const;
-    const count = await client.readContract({ ...contract, functionName: "orderCount" });
-    for (let orderId = 1n; orderId <= count; orderId++) {
-      const order = await client.readContract({
-        ...contract,
-        functionName: "getOrder",
-        args: [orderId],
-      });
-      yield [orderId, order] as const;
-    }
+  async #readOrder(orderId: bigint) {
+    return this.#options.client.readContract({
+      address: this.#options.escrow,
+      abi: escrowAbi,
+      functionName: "getOrder",
+      args: [orderId],
+    });
   }
 
   async #loadCoin() {
@@ -322,10 +382,4 @@ export class Notifier {
   #save(): void {
     writeJson(this.#options.statePath, this.#state);
   }
-}
-
-/** Open means money is, or may still be, tied to the order. */
-function isOpen(order: { status: number; supplierDue: bigint; buyerDue: bigint }): boolean {
-  const inProgress: number[] = [Status.Created, Status.Funded, Status.Delivered, Status.Disputed];
-  return inProgress.includes(order.status) || order.supplierDue + order.buyerDue > 0n;
 }

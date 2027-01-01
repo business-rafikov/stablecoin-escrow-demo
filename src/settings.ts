@@ -18,8 +18,10 @@ export async function loadSettings() {
     throw new Error("ESCROW_ADDRESS is not set. See .env.example.");
   }
 
-  if (CONFIRMATIONS && !/^\d+$/.test(CONFIRMATIONS)) {
-    throw new Error("CONFIRMATIONS must be a whole number.");
+  for (const name of ["CONFIRMATIONS", "POLL_SECONDS"]) {
+    if (process.env[name] && !/^\d+$/.test(process.env[name])) {
+      throw new Error(`${name} must be a whole number.`);
+    }
   }
 
   const confirmations = BigInt(CONFIRMATIONS || 0);

@@ -1,6 +1,6 @@
 /**
- * Watches the escrow contract and its coin, and emails the buyer, supplier and arbiter about
- * deposits, deliveries, reminders, disputes and coin freezes.
+ * Checks the escrow contract and its coin every minute, and emails the buyer, supplier and arbiter
+ * about deposits, deliveries, reminders, disputes and coin freezes.
  *
  * A contract cannot send emails or act on its own, so this program must keep running. It remembers
  * its progress in the data folder, catches up after a restart and retries failed emails. With
@@ -50,5 +50,5 @@ while (true) {
   } catch (error) {
     console.error(`Round failed, will retry. ${(error as Error).message.split("\n")[0]}`);
   }
-  await sleep(Number(POLL_SECONDS || 15) * 1000);
+  await sleep(Math.max(1, Number(POLL_SECONDS || 60)) * 1000);
 }

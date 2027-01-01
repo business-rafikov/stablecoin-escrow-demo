@@ -19,11 +19,18 @@ Each recipient gets a separate email and doesn't see the other addresses.
 
 The "deposit locked" email contains the contract address, order number, amount, coin address, deadlines and all three wallets. It asks the supplier to check them before shipping **against a trusted source**, because emails can be forged.
 
+## How often it checks
+
+- **New events:** every 60 seconds. Change this with `POLL_SECONDS` in `.env`. All deadlines are measured in days, so a faster check brings no benefit.
+- **Due reminders:** once an hour, or in the next round if recording one failed.
+
+The notifier keeps its own list of orders that still hold money, built from the contract's events. It asks the network only about delivered orders that still wait for the buyer. Finished orders and orders without a deposit cost no requests, which matters because network providers limit or charge for them.
+
 ## Coin freezes
 
 The notifier understands the freeze and pause events of USDC-style and USDT-style coins.
 
-- **A party's wallet is frozen:** that party's open orders are affected.
+- **A party's wallet is frozen:** that party's open orders are affected. An order is open while the escrow holds money for it.
 - **The escrow contract is frozen, or the coin is paused:** all open orders are affected.
 
 It can only inform. It can't prevent or reverse a freeze, and the escrow's deadlines keep running.

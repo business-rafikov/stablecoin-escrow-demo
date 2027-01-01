@@ -19,13 +19,6 @@ export const escrowAbi = [
   },
   {
     type: "function",
-    name: "orderCount",
-    stateMutability: "view",
-    inputs: [],
-    outputs: [{ name: "", type: "uint256" }],
-  },
-  {
-    type: "function",
     name: "getOrder",
     stateMutability: "view",
     inputs: [{ name: "orderId", type: "uint256" }],
@@ -126,6 +119,31 @@ export const escrowAbi = [
       { name: "supplierAmount", type: "uint256", indexed: false },
       { name: "buyerAmount", type: "uint256", indexed: false },
       { name: "byArbiter", type: "bool", indexed: false },
+    ],
+  },
+  {
+    type: "event",
+    name: "PaymentReleased",
+    inputs: [
+      { name: "orderId", type: "uint256", indexed: true },
+      { name: "approvedByBuyer", type: "bool", indexed: false },
+    ],
+  },
+  {
+    type: "event",
+    name: "Withdrawn",
+    inputs: [
+      { name: "orderId", type: "uint256", indexed: true },
+      { name: "recipient", type: "address", indexed: true },
+      { name: "amount", type: "uint256", indexed: false },
+    ],
+  },
+  {
+    type: "event",
+    name: "OrderRefunded",
+    inputs: [
+      { name: "orderId", type: "uint256", indexed: true },
+      { name: "amount", type: "uint256", indexed: false },
     ],
   },
 ] as const satisfies Abi;

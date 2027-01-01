@@ -50,6 +50,7 @@ const notifier = new Notifier({
   contacts,
   statePath: join(folder, "state.json"),
   send: async ({ to, subject }) => console.log(`   email to ${to}: ${subject}`),
+  reminderCheckMs: 0,
   recordReminder: async (id) => void (await escrow.write.recordReminder([id])),
 });
 

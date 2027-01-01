@@ -11,7 +11,9 @@ import { DAY, KEY_2, setup } from "./helpers.ts";
 const EMAILS = { buyer: "b@rafikov.com", supplier: "s@rafikov.com", arbiter: "a@rafikov.com" };
 const EVERYONE = Object.values(EMAILS);
 
-async function start(options: { contacts?: boolean; confirmations?: bigint } = {}) {
+async function start(
+  options: { contacts?: boolean; confirmations?: bigint; reminderCheckMs?: number } = {},
+) {
   const s = await setup();
   const dir = mkdtempSync(join(tmpdir(), "escrow-"));
   const contacts = new ContactBook(join(dir, "contacts.json"), 31337, s.escrow.address);
@@ -21,24 +23,43 @@ async function start(options: { contacts?: boolean; confirmations?: bigint } = {
     }
   }
   const sent: Email[] = [];
+  const requests: string[] = [];
+  const client = new Proxy(s.client, {
+    get(target, key) {
+      const value = Reflect.get(target, key);
+      if (typeof value !== "function") {
+        return value;
+      }
+      return (...args: unknown[]) => {
+        requests.push(String(key));
+        return value(...args);
+      };
+    },
+  });
   const logs: string[] = [];
   const mail = { down: false };
+  const recorder = { down: false };
   const statePath = join(dir, "state.json");
   const open = () =>
     new Notifier({
-      client: s.client as never,
+      client: client as never,
       escrow: s.escrow.address,
       contacts,
       statePath,
       confirmations: options.confirmations,
+      reminderCheckMs: options.reminderCheckMs ?? 0,
       send: async (email) => {
         if (mail.down) {
           throw new Error("mailbox unavailable");
         }
         sent.push(email);
       },
-      recordReminder: async (id) =>
-        void (await s.escrow.write.recordReminder([id], s.by(s.stranger))),
+      recordReminder: async (id) => {
+        if (recorder.down) {
+          throw new Error("network busy");
+        }
+        await s.escrow.write.recordReminder([id], s.by(s.stranger));
+      },
       log: (message) => logs.push(message),
     });
   const notifier = open();
@@ -48,7 +69,7 @@ async function start(options: { contacts?: boolean; confirmations?: bigint } = {
     await n.run();
     return [...sent];
   };
-  return { s, contacts, logs, mail, statePath, open, notifier, round };
+  return { s, requests, contacts, logs, mail, recorder, statePath, open, notifier, round };
 }
 
 const expectAll = (emails: Email[], subject: RegExp, text = /./) => {
@@ -175,4 +196,72 @@ it("waits for the configured number of confirmations", async () => {
   assert.deepEqual(await round(), []);
   await s.connection.networkHelpers.mine(3);
   expectDepositAndDelivery(await round());
+});
+
+it("asks the network only about orders that still wait for the buyer", async () => {
+  const { s, requests, round } = await start();
+  for (let i = 0; i < 5; i++) {
+    await s.create();
+  }
+  const finished = await s.delivered();
+  await s.escrow.write.approve([finished.id]);
+  await s.escrow.write.withdraw([finished.id], s.by(s.supplier));
+  await round();
+
+  await s.connection.networkHelpers.mine(1);
+  requests.length = 0;
+  await round();
+  assert.deepEqual(requests, ["getBlockNumber", "getContractEvents", "getContractEvents"]);
+
+  const { id } = await s.funded();
+  await s.escrow.write.markDelivered([id, KEY_2, KEY_2], s.by(s.supplier));
+  await round();
+  requests.length = 0;
+  await round();
+  assert.deepEqual(requests, ["getBlockNumber", "getBlock", "readContract"]);
+});
+
+it("searches for due reminders at the set interval, also after a restart", async () => {
+  const { s, open, round } = await start({ reminderCheckMs: 60 * 60 * 1000 });
+  const { deliveredAt } = await s.delivered();
+  assert.equal((await round()).length, 6);
+  await s.time.increaseTo(deliveredAt + 7 * DAY);
+  assert.deepEqual(await round(), []);
+  expectAll(await round(open()), /reminder 1 of 2/);
+});
+
+it("retries a reminder in the next round when recording it failed", async () => {
+  const { s, recorder, logs, round } = await start({ reminderCheckMs: 60 * 60 * 1000 });
+  const { deliveredAt } = await s.delivered();
+  await s.time.increaseTo(deliveredAt + 7 * DAY);
+  recorder.down = true;
+  assert.equal((await round()).length, 6);
+  assert.match(logs.join("\n"), /reminder not recorded, will retry. network busy/);
+  recorder.down = false;
+  expectAll(await round(), /reminder 1 of 2/);
+});
+
+it("treats an order as open until both sides have their money", async () => {
+  const { s, round } = await start();
+  const { id } = await s.disputed();
+  await s.escrow.write.resolveDispute([id, 100n], s.by(s.arbiter));
+  await s.escrow.write.withdraw([id]);
+  await round();
+  await s.token.write.setFrozen([s.escrow.address, true]);
+  expectAll(await round(), /^Order 1: coin freeze$/);
+  await s.token.write.setFrozen([s.escrow.address, false]);
+  await s.escrow.write.withdraw([id], s.by(s.supplier));
+  // The last withdrawal closed the order, so nobody is told about later freezes.
+  await round();
+  await s.token.write.setFrozen([s.escrow.address, true]);
+  assert.deepEqual(await round(), []);
+
+  const refunded = await s.create();
+  await s.token.write.setFrozen([s.escrow.address, false]);
+  await s.escrow.write.fund([refunded.id]);
+  await round();
+  await s.time.increaseTo(refunded.deadline + 1);
+  await s.escrow.write.refund([refunded.id]);
+  await s.token.write.setFrozen([s.addr(s.buyer), true]);
+  assert.deepEqual(await round(), []);
 });

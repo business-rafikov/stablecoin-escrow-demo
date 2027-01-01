@@ -63,4 +63,4 @@ Other commands are in `claude/operations.md`.
 | `local/demo/` | Four example orders, fully simulated |
 | `local/libs/` | Code shared by the other `local` folders, never started directly |
 | `test/` | Tests, arranged like `contracts` and `local` |
-| `claude/` | Decisions, sequence of operations, how it works, specification, code guide, invoice numbers, notifications, operations, security, licence review |
+| `claude/` | Decisions, sequence of operations, how it works, specification, invoice numbers, notifications, operations, security, licence review |

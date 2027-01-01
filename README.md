@@ -114,7 +114,6 @@ The demo plays four orders on a temporary blockchain inside your computer: an ap
 | [Invoice numbers and duplicates](claude/invoice-numbers.md) | Standard form, and what the check can and can't catch |
 | [Notifications and privacy](claude/notifications.md) | Email setup, and why emails stay off the blockchain |
 | [Operating guide](claude/operations.md) | Commands for running, testing and deploying |
-| [Code guide](claude/code-guide.md) | Explanations of code that raised questions |
 | [Security notes](claude/security.md) | Protections, known limits and test coverage |
 | [Licence review](claude/licence-review.md) | This project's licence and third-party software |
 

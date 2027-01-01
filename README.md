@@ -121,6 +121,7 @@ The demo plays four orders on a temporary blockchain inside your computer: an ap
 | [Decisions](claude/decisions.md) | What was agreed, and why |
 | [Sequence of operations](claude/sequence.md) | Every step and call from launch to payment |
 | [How it works in the real world](claude/how-it-works.md) | Blockchain basics: where things are, launching, addresses, who sees what |
+| [Why stablecoins](claude/why-stablecoin.md) | Which coins work, which don't, and the risks |
 | [Specification](claude/specification.md) | Exact rules, states and time limits |
 | [Invoice numbers and duplicates](claude/invoice-numbers.md) | Standard form, and what the check can and can't catch |
 | [Notifications and privacy](claude/notifications.md) | Email setup, and why emails stay off the blockchain |

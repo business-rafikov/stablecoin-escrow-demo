@@ -64,4 +64,4 @@ Other commands are in `claude/operations.md`.
 | `local/libs/` | Code shared by the other `local` folders, never started directly |
 | `test/` | Tests, arranged like `contracts` and `local` |
 | `legal/` | Original licence text of OpenZeppelin, the only one required |
-| `claude/` | Decisions, sequence of operations, how it works, specification, invoice numbers, notifications, operations, security, legal notes, Software Bill of Materials |
+| `claude/` | Decisions, sequence of operations, how it works, why stablecoins, specification, invoice numbers, notifications, operations, security, legal notes, Software Bill of Materials |

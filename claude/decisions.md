@@ -6,7 +6,7 @@ Agreed with the project owner on 1 January 2027.
 |---|---|---|
 | Purpose | Demo project for local use and testing, no real money | An independent audit would be needed first |
 | Network | Ethereum-compatible, run on a local chain. A public test network may follow | Widest stablecoin support |
-| Coin | One coin per contract, fixed at deployment. The demo uses a worthless 6-decimal coin | Same precision as USDC and USDT |
+| Coin | One coin per contract, fixed at deployment. The demo uses a worthless 6-decimal coin | Same precision as USDC and USDT. See [why-stablecoin.md](why-stablecoin.md) |
 | Control | No owner, fee, pause or upgrade | Nobody can redirect money. The price is that bugs can't be fixed after launch |
 | Silent arbiter | 50/50 split after the arbitration period | A full refund would reward buyers for disputing everything |
 | Invoice number use | Counted when the supplier marks delivery. Free again if the supplier is awarded nothing | If counted earlier, a stranger could block a supplier's numbers with fake orders |

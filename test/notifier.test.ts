@@ -24,21 +24,23 @@ async function start(options: { contacts?: boolean; confirmations?: bigint } = {
   const logs: string[] = [];
   const mail = { down: false };
   const statePath = join(dir, "state.json");
-  const open = () => new Notifier({
-    client: s.client as never,
-    escrow: s.escrow.address,
-    contacts,
-    statePath,
-    confirmations: options.confirmations,
-    send: async (email) => {
-      if (mail.down) {
-        throw new Error("mailbox unavailable");
-      }
-      sent.push(email);
-    },
-    recordReminder: async (id) => void (await s.escrow.write.recordReminder([id], s.by(s.stranger))),
-    log: (message) => logs.push(message),
-  });
+  const open = () =>
+    new Notifier({
+      client: s.client as never,
+      escrow: s.escrow.address,
+      contacts,
+      statePath,
+      confirmations: options.confirmations,
+      send: async (email) => {
+        if (mail.down) {
+          throw new Error("mailbox unavailable");
+        }
+        sent.push(email);
+      },
+      recordReminder: async (id) =>
+        void (await s.escrow.write.recordReminder([id], s.by(s.stranger))),
+      log: (message) => logs.push(message),
+    });
   const notifier = open();
   /** Runs one round and returns the new emails. */
   const round = async (n = notifier) => {
@@ -50,7 +52,10 @@ async function start(options: { contacts?: boolean; confirmations?: bigint } = {
 }
 
 const expectAll = (emails: Email[], subject: RegExp, text = /./) => {
-  assert.deepEqual(emails.map((e) => e.to), EVERYONE);
+  assert.deepEqual(
+    emails.map((e) => e.to),
+    EVERYONE,
+  );
   for (const email of emails) {
     assert.match(email.subject, subject);
     assert.match(email.text, text);
@@ -122,7 +127,10 @@ it("warns all parties of affected open orders about a freeze", async () => {
 
   await s.token.write.setFrozen([s.escrow.address, true]);
   const all = await round();
-  assert.deepEqual(all.map((e) => e.subject.slice(0, 7)), [...Array(3).fill("Order 1"), ...Array(3).fill("Order 2")]);
+  assert.deepEqual(
+    all.map((e) => e.subject.slice(0, 7)),
+    [...Array(3).fill("Order 1"), ...Array(3).fill("Order 2")],
+  );
   await s.token.write.setFrozen([s.escrow.address, false]);
   await round();
 

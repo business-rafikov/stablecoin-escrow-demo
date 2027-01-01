@@ -23,9 +23,12 @@ export async function setup() {
   const time = networkHelpers.time;
   /** The next transaction is executed at exactly this time. */
   const at = (timestamp: number | bigint) => time.setNextBlockTimestamp(timestamp);
-  const by = (wallet: { account: { address: `0x${string}` } } | undefined) => ({ account: wallet!.account.address });
+  const by = (wallet: { account: { address: `0x${string}` } } | undefined) => ({
+    account: wallet!.account.address,
+  });
   const order = (id: bigint) => escrow.read.getOrder([id]);
-  const addr = (wallet: { account: { address: `0x${string}` } } | undefined) => wallet!.account.address;
+  const addr = (wallet: { account: { address: `0x${string}` } } | undefined) =>
+    wallet!.account.address;
 
   async function create(options: { supplier?: `0x${string}`; amount?: bigint } = {}) {
     const deadline = (await time.latest()) + DELIVERY_TIME;
@@ -63,8 +66,25 @@ export async function setup() {
   }
 
   return {
-    viem, client, time, at, by, addr, order, token, escrow, connection,
-    buyer: buyer!, supplier: supplier!, arbiter: arbiter!, stranger: stranger!, supplier2: supplier2!,
-    create, funded, delivered, reminded, disputed,
+    viem,
+    client,
+    time,
+    at,
+    by,
+    addr,
+    order,
+    token,
+    escrow,
+    connection,
+    buyer: buyer!,
+    supplier: supplier!,
+    arbiter: arbiter!,
+    stranger: stranger!,
+    supplier2: supplier2!,
+    create,
+    funded,
+    delivered,
+    reminded,
+    disputed,
   };
 }

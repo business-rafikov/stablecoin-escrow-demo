@@ -9,7 +9,12 @@
  *        npm run invoice -- check NUMBER [INVOICE_FILE]
  */
 import { readFileSync } from "node:fs";
-import { generateInvoiceNumber, invoiceHash, invoiceKey, requireInvoiceNumber } from "../src/invoice.ts";
+import {
+  generateInvoiceNumber,
+  invoiceHash,
+  invoiceKey,
+  requireInvoiceNumber,
+} from "../src/invoice.ts";
 
 const [command, value, extra] = process.argv.slice(2);
 try {
@@ -22,7 +27,9 @@ try {
       console.log(`Document hash:        ${invoiceHash(readFileSync(extra))}`);
     }
   } else {
-    console.log("npm run invoice -- generate PREFIX [YEAR]\nnpm run invoice -- check NUMBER [INVOICE_FILE]");
+    console.log(
+      "npm run invoice -- generate PREFIX [YEAR]\nnpm run invoice -- check NUMBER [INVOICE_FILE]",
+    );
     process.exitCode = 1;
   }
 } catch (error) {

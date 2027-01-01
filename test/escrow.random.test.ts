@@ -11,7 +11,9 @@ const STEPS = 150;
 function randomFrom(seed: number) {
   let x = (seed * 2654435761) >>> 0;
   return (limit: number) => {
-    x ^= x << 13; x ^= x >>> 17; x ^= x << 5;
+    x ^= x << 13;
+    x ^= x >>> 17;
+    x ^= x << 5;
     return (x >>> 0) % limit;
   };
 }
@@ -34,22 +36,42 @@ for (let seed = 1; seed <= RUNS; seed++) {
       const id = count === 0n ? 1n : count - BigInt(random(Math.min(Number(count), 6)));
       const order = await s.order(id);
       // Mostly the rightful caller, sometimes anyone.
-      const caller = (rightful: `0x${string}`) =>
-        ({ account: random(8) === 0 ? s.addr(wallets[random(5)]) : rightful });
+      const caller = (rightful: `0x${string}`) => ({
+        account: random(8) === 0 ? s.addr(wallets[random(5)]) : rightful,
+      });
       const args: [bigint] = [id];
       const w = s.escrow.write;
       const actions = [
-        () => w.createOrder([s.addr(random(2) ? s.supplier : s.supplier2), s.addr(s.arbiter), BigInt(random(1000) + 1), now + (random(60) + 1) * DAY, ARBITRATION]),
+        () =>
+          w.createOrder([
+            s.addr(random(2) ? s.supplier : s.supplier2),
+            s.addr(s.arbiter),
+            BigInt(random(1000) + 1),
+            now + (random(60) + 1) * DAY,
+            ARBITRATION,
+          ]),
         () => w.fund(args, caller(order.buyer)),
         () => w.fund(args, caller(order.buyer)),
-        () => w.markDelivered([id, numberToHex(random(6) + 1, { size: 32 }), HASH], caller(order.supplier)),
-        () => w.markDelivered([id, numberToHex(random(6) + 1, { size: 32 }), HASH], caller(order.supplier)),
+        () =>
+          w.markDelivered(
+            [id, numberToHex(random(6) + 1, { size: 32 }), HASH],
+            caller(order.supplier),
+          ),
+        () =>
+          w.markDelivered(
+            [id, numberToHex(random(6) + 1, { size: 32 }), HASH],
+            caller(order.supplier),
+          ),
         () => w.recordReminder(args),
         () => w.recordReminder(args),
         () => w.releaseAfterReview(args),
         () => w.approve(args, caller(order.buyer)),
         () => w.openDispute(args, caller(order.buyer)),
-        () => w.resolveDispute([id, BigInt(random(4) ? random(Number(order.amount) + 2) : 0)], caller(order.arbiter)),
+        () =>
+          w.resolveDispute(
+            [id, BigInt(random(4) ? random(Number(order.amount) + 2) : 0)],
+            caller(order.arbiter),
+          ),
         () => w.settleExpiredDispute(args),
         () => w.refund(args, caller(order.buyer)),
         () => w.cancelOrder(args, caller(order.buyer)),
@@ -62,9 +84,12 @@ for (let seed = 1; seed <= RUNS; seed++) {
       try {
         // Half of the time pick an action that suits the order's state, otherwise any action.
         const fitting: Record<number, number[]> = {
-          [Status.Created]: [1, 2, 13], [Status.Funded]: [3, 4, 3, 4, 12],
-          [Status.Delivered]: [5, 6, 5, 6, 7, 7, 8, 9], [Status.Disputed]: [10, 11],
-          [Status.Released]: [14, 0], [Status.Resolved]: [14, 14, 0],
+          [Status.Created]: [1, 2, 13],
+          [Status.Funded]: [3, 4, 3, 4, 12],
+          [Status.Delivered]: [5, 6, 5, 6, 7, 7, 8, 9],
+          [Status.Disputed]: [10, 11],
+          [Status.Released]: [14, 0],
+          [Status.Resolved]: [14, 14, 0],
         };
         const choices = random(2) ? fitting[order.status] : undefined;
         const chosen = choices ? choices[random(choices.length)]! : random(actions.length);
@@ -72,7 +97,10 @@ for (let seed = 1; seed <= RUNS; seed++) {
         accepted++;
       } catch (error) {
         // Only the contract's own refusals are expected, never an arithmetic failure.
-        assert.match(String(error), /custom error|reverted with|unknown account|zero address|invalid/i);
+        assert.match(
+          String(error),
+          /custom error|reverted with|unknown account|zero address|invalid/i,
+        );
         assert.doesNotMatch(String(error), /panic|InsufficientBalance|UnexpectedTokenAmount/i);
       }
 
@@ -81,9 +109,13 @@ for (let seed = 1; seed <= RUNS; seed++) {
       for (let i = 1n; i <= (await s.escrow.read.orderCount()); i++) {
         const o = await s.order(i);
         reached.add(o.status);
-        const holdsDeposit = ([Status.Funded, Status.Delivered, Status.Disputed] as number[]).includes(o.status);
+        const holdsDeposit = (
+          [Status.Funded, Status.Delivered, Status.Disputed] as number[]
+        ).includes(o.status);
         owed += holdsDeposit ? o.amount : o.supplierDue + o.buyerDue;
-        const claimed = ([Status.Delivered, Status.Disputed, Status.Released] as number[]).includes(o.status);
+        const claimed = ([Status.Delivered, Status.Disputed, Status.Released] as number[]).includes(
+          o.status,
+        );
         if (claimed || (o.status === Status.Resolved && o.supplierDue > 0n)) {
           const invoice = `${o.supplier}:${o.invoiceKey}`;
           assert.ok(!paidInvoices.has(invoice), `invoice used twice: ${invoice}`);
@@ -95,14 +127,25 @@ for (let seed = 1; seed <= RUNS; seed++) {
     for (const status of reached) {
       reachedOverall.add(status);
     }
-    const balances = await Promise.all([...wallets.map(s.addr), s.escrow.address].map((a) => s.token.read.balanceOf([a])));
-    assert.equal(balances.reduce((a, b) => a + b), supply);
+    const balances = await Promise.all(
+      [...wallets.map(s.addr), s.escrow.address].map((a) => s.token.read.balanceOf([a])),
+    );
+    assert.equal(
+      balances.reduce((a, b) => a + b),
+      supply,
+    );
     assert.equal(await s.token.read.balanceOf([s.addr(s.arbiter)]), 0n);
     assert.equal(await s.token.read.balanceOf([s.addr(s.stranger)]), 0n);
-    assert.ok(accepted > STEPS / 5 && reached.size >= 6, `too little happened: ${accepted} accepted, ${reached.size} states`);
+    assert.ok(
+      accepted > STEPS / 5 && reached.size >= 6,
+      `too little happened: ${accepted} accepted, ${reached.size} states`,
+    );
   });
 }
 
 it("random use reached every state", () => {
-  assert.deepEqual([...reachedOverall].sort(), Object.values(Status).filter((status) => status !== Status.None));
+  assert.deepEqual(
+    [...reachedOverall].sort(),
+    Object.values(Status).filter((status) => status !== Status.None),
+  );
 });

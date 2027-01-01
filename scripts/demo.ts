@@ -39,7 +39,11 @@ await coin.write.mint([buyer.account.address, AMOUNT * 10n]);
 await coin.write.approve([escrow.address, AMOUNT * 10n]);
 
 const folder = mkdtempSync(join(tmpdir(), "escrow-demo-"));
-const contacts = new ContactBook(join(folder, "contacts.json"), await client.getChainId(), escrow.address);
+const contacts = new ContactBook(
+  join(folder, "contacts.json"),
+  await client.getChainId(),
+  escrow.address,
+);
 const notifier = new Notifier({
   client: client as PublicClient,
   escrow: escrow.address,
@@ -53,7 +57,9 @@ const title = (text: string) => console.log(`\n=== ${text}`);
 const step = (text: string) => console.log(` - ${text}`);
 const balances = async () => {
   const of = async (address: `0x${string}`) => formatUnits(await coin.read.balanceOf([address]), 6);
-  step(`Balances in dUSD: buyer ${await of(buyer.account.address)}, supplier ${await of(supplier.account.address)}, escrow ${await of(escrow.address)}`);
+  step(
+    `Balances in dUSD: buyer ${await of(buyer.account.address)}, supplier ${await of(supplier.account.address)}, escrow ${await of(escrow.address)}`,
+  );
 };
 
 async function fundedOrder() {
@@ -68,7 +74,11 @@ async function fundedOrder() {
       amount: AMOUNT,
       deliveryDeadline: (await time.latest()) + 30 * DAY,
       arbitrationPeriod: 14 * DAY,
-      emails: { buyer: "buyer@rafikov.com", supplier: "supplier@rafikov.com", arbiter: "arbiter@rafikov.com" },
+      emails: {
+        buyer: "buyer@rafikov.com",
+        supplier: "supplier@rafikov.com",
+        arbiter: "arbiter@rafikov.com",
+      },
     },
   );
   await escrow.write.fund([id]);

@@ -20,7 +20,11 @@ const tempFile = (name: string) => join(mkdtempSync(join(tmpdir(), "escrow-")), 
 
 describe("invoice numbers", () => {
   it("gives every spelling of a number the same fingerprint", () => {
-    for (const spelling of [` ${NUMBER.toLowerCase()} `, NUMBER.replaceAll("-", " - "), NUMBER.replaceAll("-", "–")]) {
+    for (const spelling of [
+      ` ${NUMBER.toLowerCase()} `,
+      NUMBER.replaceAll("-", " - "),
+      NUMBER.replaceAll("-", "–"),
+    ]) {
       assert.equal(requireInvoiceNumber(spelling), NUMBER);
       assert.equal(invoiceKey(spelling), invoiceKey(NUMBER));
     }
@@ -28,7 +32,14 @@ describe("invoice numbers", () => {
   });
 
   it("rejects short, guessable or misreadable numbers", () => {
-    for (const bad of ["", "INV-1", "ACME-2027-0001", NUMBER.replace("7K9M", "7K9O"), `${NUMBER}-X`, `A${NUMBER.slice(4)}`]) {
+    for (const bad of [
+      "",
+      "INV-1",
+      "ACME-2027-0001",
+      NUMBER.replace("7K9M", "7K9O"),
+      `${NUMBER}-X`,
+      `A${NUMBER.slice(4)}`,
+    ]) {
       assert.throws(() => requireInvoiceNumber(bad), /not a valid invoice number/);
     }
   });
@@ -46,7 +57,14 @@ describe("invoice numbers", () => {
 describe("contacts and order creation", () => {
   it("requires all three emails", () => {
     assert.deepEqual(requireContacts(EMAILS), EMAILS);
-    for (const bad of [undefined, {}, { ...EMAILS, arbiter: "" }, { ...EMAILS, buyer: "no-at-sign" }, { ...EMAILS, buyer: "a@b.com, c@d.com" }, { ...EMAILS, buyer: "a@b.com\nBcc: c@d.com" }]) {
+    for (const bad of [
+      undefined,
+      {},
+      { ...EMAILS, arbiter: "" },
+      { ...EMAILS, buyer: "no-at-sign" },
+      { ...EMAILS, buyer: "a@b.com, c@d.com" },
+      { ...EMAILS, buyer: "a@b.com\nBcc: c@d.com" },
+    ]) {
       assert.throws(() => requireContacts(bad), /valid email address is required/);
     }
   });
@@ -56,13 +74,25 @@ describe("contacts and order creation", () => {
     const path = tempFile("contacts.json");
     const book = new ContactBook(path, 31337, s.escrow.address);
     const request = {
-      supplier: s.addr(s.supplier), arbiter: s.addr(s.arbiter), amount: AMOUNT,
-      deliveryDeadline: (await s.time.latest()) + DAY, arbitrationPeriod: ARBITRATION,
+      supplier: s.addr(s.supplier),
+      arbiter: s.addr(s.arbiter),
+      amount: AMOUNT,
+      deliveryDeadline: (await s.time.latest()) + DAY,
+      arbitrationPeriod: ARBITRATION,
     };
     const create = (emails: Partial<typeof EMAILS>) =>
-      createOrder({ publicClient: s.client as never, walletClient: s.buyer as never }, s.escrow.address, s.buyer.account, book, { ...request, emails });
+      createOrder(
+        { publicClient: s.client as never, walletClient: s.buyer as never },
+        s.escrow.address,
+        s.buyer.account,
+        book,
+        { ...request, emails },
+      );
 
-    await assert.rejects(create({ buyer: EMAILS.buyer, supplier: EMAILS.supplier }), /required for the arbiter/);
+    await assert.rejects(
+      create({ buyer: EMAILS.buyer, supplier: EMAILS.supplier }),
+      /required for the arbiter/,
+    );
     assert.equal(await s.escrow.read.orderCount(), 0n);
     const id = await create(EMAILS);
     assert.deepEqual(book.get(id), EMAILS);
@@ -79,10 +109,17 @@ describe("order number on a shared blockchain", () => {
     const deliveryDeadline = (await s.time.latest()) + DAY;
     const create = (client: unknown, wait: { confirmations: bigint; timeoutMs?: number }) =>
       createOrder(
-        { publicClient: client as never, walletClient: s.buyer as never }, s.escrow.address, s.buyer.account, book,
+        { publicClient: client as never, walletClient: s.buyer as never },
+        s.escrow.address,
+        s.buyer.account,
+        book,
         {
-          supplier: s.addr(s.supplier), arbiter: s.addr(s.arbiter), amount: AMOUNT,
-          deliveryDeadline, arbitrationPeriod: ARBITRATION, emails: EMAILS,
+          supplier: s.addr(s.supplier),
+          arbiter: s.addr(s.arbiter),
+          amount: AMOUNT,
+          deliveryDeadline,
+          arbitrationPeriod: ARBITRATION,
+          emails: EMAILS,
         },
         wait,
       );
@@ -136,13 +173,22 @@ describe("order number on a shared blockchain", () => {
 
   it("gives up with a clear message and stores nothing", async () => {
     const { s, book, create } = await prepare();
-    await assert.rejects(create(s.client, { confirmations: 3n, timeoutMs: 50 }), /not confirmed yet.*may still be created/);
+    await assert.rejects(
+      create(s.client, { confirmations: 3n, timeoutMs: 50 }),
+      /not confirmed yet.*may still be created/,
+    );
     assert.equal(book.get(1n), undefined);
   });
 });
 
 describe("email provider", () => {
-  const env = { SMTP_HOST: "127.0.0.1", SMTP_PORT: "1", SMTP_USER: "user", SMTP_PASSWORD: "secret", SMTP_FROM: "escrow@rafikov.com" };
+  const env = {
+    SMTP_HOST: "127.0.0.1",
+    SMTP_PORT: "1",
+    SMTP_USER: "user",
+    SMTP_PASSWORD: "secret",
+    SMTP_FROM: "escrow@rafikov.com",
+  };
 
   it("prints without configuration and refuses half a configuration", () => {
     assert.equal(mailerFromEnv({}), printEmail);
@@ -154,13 +200,14 @@ describe("email provider", () => {
     const lines: string[] = [];
     let refuse = false;
     const server = createServer((socket) => {
-      let buffer = "", inData = false;
+      let buffer = "",
+        inData = false;
       const reply = (text: string) => socket.write(`${text}\r\n`);
       reply("220 test");
       socket.on("error", () => {});
       socket.on("data", (chunk) => {
         buffer += chunk;
-        for (let end; (end = buffer.indexOf("\r\n")) >= 0; ) {
+        for (let end; (end = buffer.indexOf("\r\n")) >= 0;) {
           const line = buffer.slice(0, end);
           buffer = buffer.slice(end + 2);
           lines.push(line);
@@ -191,7 +238,10 @@ describe("email provider", () => {
     });
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
     try {
-      const send = mailerFromEnv({ ...env, SMTP_PORT: String((server.address() as { port: number }).port) });
+      const send = mailerFromEnv({
+        ...env,
+        SMTP_PORT: String((server.address() as { port: number }).port),
+      });
       await send({ to: EMAILS.arbiter, subject: "Order 1", text: "Hello arbiter" });
       assert.ok(lines.includes(`AUTH PLAIN ${Buffer.from("\0user\0secret").toString("base64")}`));
       assert.ok(lines.includes("RCPT TO:<a@rafikov.com>"));

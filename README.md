@@ -115,8 +115,8 @@ The demo plays four orders on a temporary blockchain inside your computer: an ap
 | [Notifications and privacy](claude/notifications.md) | Email setup, and why emails stay off the blockchain |
 | [Operating guide](claude/operations.md) | Commands for running, testing and deploying |
 | [Security notes](claude/security.md) | Protections, known limits and test coverage |
-| [Licence review](claude/licence-review.md) | This project's licence and third-party software |
+| [Software Bill of Materials](claude/sbom.md) | All third-party components, versions and licences |
 
 ## Licence
 
-Proprietary, all rights reserved. The code may be read and run for review only. See [LICENSE](LICENSE).
+Proprietary, all rights reserved. The code may be read and run for review only. See [LICENSE](LICENSE). The licences of third-party components are in the [`legal`](legal) folder.

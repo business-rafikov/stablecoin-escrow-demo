@@ -27,13 +27,14 @@
 
 ## Tests
 
-59 tests passed on 1 January 2027. They run locally and, for every commit, on GitHub:
+63 tests passed on 1 January 2027. They run locally and, for every commit, on GitHub:
 
 - **Contract (21):** every action, wrong callers, each deadline to the second, duplicates, frozen wallets, fee-deducting coins and a coin that calls back.
 - **Random use (13):** 12 runs of 150 random actions each. After every action, the escrow holds exactly what it owes, no invoice is paid twice, and outsiders and arbiters receive nothing. Together the runs reach every order state.
 - **Shared code (9):** invoice numbers, contacts, order creation, a changing order number, and the match between tools and contract.
 - **Notifications (13):** email through a simulated mail server, messages, reminders, freezes, retries, restarts, number of network requests and missing contacts.
 - **Code rules (3):** brackets and which folders may use each other.
+- **Software Bill of Materials (4):** versions, licence texts and approved licences.
 
 To test the tests, 12 protections were removed or shifted one at a time. The contract tests detected all 12.
 

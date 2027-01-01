@@ -20,7 +20,8 @@ Agreed with the project owner on 1 January 2027.
 | Launching the contract | Once per coin and network. Recommended for real use: a known organisation launches it and publishes the address and readable code, an auditor reviews it, and the arbiter confirms the address | Launching gives no rights, but a look-alike contract could steal money. The arbiter alone is not enough, since their power is limited on purpose |
 | Checking interval | New events every 60 seconds, due reminders hourly, and only for orders that wait for the buyer | Deadlines are measured in days, and network providers limit or charge for requests |
 | Coin freeze | The notifier warns all parties of affected open orders | The contract itself is not told about a freeze |
-| `LICENSE` | Unchanged | Suitable for a demo, see [licence-review.md](licence-review.md) |
+| `LICENSE` | Unchanged | Suitable for a demo, see [sbom.md](sbom.md#this-projects-own-licence) |
+| Third-party licences | Listed in a Software Bill of Materials, with original licence texts in `legal` | Requested by the owner |
 | Code style | Brackets around the body of every control statement, in all code | Requested by the owner. A line added later can't slip outside the condition unnoticed |
 | Folders | `local` contains `server`, `tools`, `demo` and `libs`, which replace `scripts` and `src` | Shows that everything except the contract runs on the local computer. `server` is only a demo of the notifications, named for clarity |
 | Contacts API and website | Not built. Everything runs on one computer | Needed only for real use |

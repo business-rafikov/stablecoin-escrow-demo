@@ -55,7 +55,7 @@ Who should launch it is described in the [README](../README.md#who-launches-the-
 | Machine instructions, which the network executes | Everyone, once launched on a public network |
 | Readable Solidity code | Whoever the owner allows. The repository was private on 1 January 2027 |
 
-Specialists can work out most of a contract's behaviour from its machine instructions, so a contract must never contain secrets. Its protection comes from its rules and the users' keys. For real use, the readable code should be published, so that suppliers can check the rules. See also the [licence review](licence-review.md).
+Specialists can work out most of a contract's behaviour from its machine instructions, so a contract must never contain secrets. Its protection comes from its rules and the users' keys. For real use, the readable code should be published, so that suppliers can check the rules. See also [this project's own licence](sbom.md#this-projects-own-licence).
 
 ## Existing trusted contracts
 

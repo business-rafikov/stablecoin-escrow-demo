@@ -17,6 +17,7 @@
     "deploy:local": "hardhat run local/tools/deploy.ts --network localhost",
     "invoice": "node local/tools/invoice.ts",
     "order": "node local/tools/create-order.ts",
+    "sbom": "node local/tools/sbom.ts",
     "notifier": "node local/server/index.ts"
   },
   "dependencies": {

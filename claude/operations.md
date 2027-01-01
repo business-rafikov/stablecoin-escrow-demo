@@ -17,6 +17,7 @@ npm ci
 | `npm run typecheck` | Build, then check the code's types |
 | `npm run invoice -- generate ACME 2027` | Create an invoice number (`local/tools/invoice.ts`) |
 | `npm run invoice -- check NUMBER [FILE]` | Show the standard form, fingerprint and document hash |
+| `npm run sbom` | Renew the list of indirect components in the SBOM (`local/tools/sbom.ts`) |
 | `npm run node` | Start a local blockchain |
 | `npm run deploy:local` | Deploy the demo coin and escrow to it (`local/tools/deploy.ts`) |
 | `npm run order -- order.example.json` | Create an order with all three emails (`local/tools/create-order.ts`) |

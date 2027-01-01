@@ -35,7 +35,7 @@ The random part matters because fingerprints are public. Anyone can calculate th
 
 ### The pattern in the code
 
-`src/invoice.ts` checks the format with a regular expression, a compact pattern that text is compared with:
+`local/libs/invoice.ts` checks the format with a regular expression, a compact pattern that text is compared with:
 
 ```text
 ^[A-Z0-9]{2,10}-\d{4}(-[0-9A-HJKMNP-TV-Z]{4}){4}$

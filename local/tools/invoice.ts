@@ -14,7 +14,7 @@ import {
   invoiceHash,
   invoiceKey,
   requireInvoiceNumber,
-} from "../src/invoice.ts";
+} from "../libs/invoice.ts";
 
 const [command, value, extra] = process.argv.slice(2);
 try {

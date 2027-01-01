@@ -1,5 +1,5 @@
 import { network } from "hardhat";
-import { invoiceHash, invoiceKey } from "../src/invoice.ts";
+import { invoiceHash, invoiceKey } from "../local/libs/invoice.ts";
 
 export const DAY = 24 * 60 * 60;
 export const AMOUNT = 1_000_000_001n; // 1,000.000001 dUSD: odd, so that rounding shows

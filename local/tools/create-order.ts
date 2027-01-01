@@ -11,9 +11,9 @@
  */
 import { readFileSync } from "node:fs";
 import { erc20Abi, getAddress, parseUnits } from "viem";
-import { escrowAbi } from "../src/abi.ts";
-import { createOrder } from "../src/orders.ts";
-import { loadSettings } from "../src/settings.ts";
+import { escrowAbi } from "../libs/abi.ts";
+import { createOrder } from "../libs/orders.ts";
+import { loadSettings } from "../libs/settings.ts";
 
 const DAY = 24 * 60 * 60;
 const path = process.argv[2];

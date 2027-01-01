@@ -6,13 +6,19 @@
  * hold money, so that it never has to ask the network about all orders.
  *
  * Progress and unsent messages are saved, so nothing is lost when the program stops or the email
- * provider fails. The program that runs these rounds is scripts/notifier.ts.
+ * provider fails. local/server/index.ts runs these rounds.
  */
 
 import { erc20Abi, formatUnits, isAddressEqual, type Address, type PublicClient } from "viem";
-import { escrowAbi, freezeAbi, REMINDER_INTERVAL, REQUIRED_REMINDERS, Status } from "./abi.ts";
-import { ROLES, type ContactBook, type Role } from "./contacts.ts";
-import { readJson, writeJson } from "./files.ts";
+import {
+  escrowAbi,
+  freezeAbi,
+  REMINDER_INTERVAL,
+  REQUIRED_REMINDERS,
+  Status,
+} from "../libs/abi.ts";
+import { ROLES, type ContactBook, type Role } from "../libs/contacts.ts";
+import { readJson, writeJson } from "../libs/files.ts";
 import type { SendEmail } from "./mailer.ts";
 
 interface PendingMessage {

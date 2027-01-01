@@ -1,4 +1,7 @@
 /**
+ * Demonstrates the notifications. It runs locally, like the rest of the project. The folder is called
+ * "server" because a real service would run this part permanently on a server.
+ *
  * Checks the escrow contract and its coin every minute, and emails the buyer, supplier and arbiter
  * about deposits, deliveries, reminders, disputes and coin freezes.
  *
@@ -12,10 +15,10 @@
  */
 import { setTimeout as sleep } from "node:timers/promises";
 import { getAddress } from "viem";
-import { escrowAbi } from "../src/abi.ts";
-import { mailerFromEnv } from "../src/mailer.ts";
-import { Notifier } from "../src/notifier.ts";
-import { loadSettings } from "../src/settings.ts";
+import { escrowAbi } from "../libs/abi.ts";
+import { mailerFromEnv } from "./mailer.ts";
+import { Notifier } from "./notifier.ts";
+import { loadSettings } from "../libs/settings.ts";
 
 const { escrow, publicClient, walletClient, contacts, confirmations } = await loadSettings();
 const { START_BLOCK, REMINDER_ACCOUNT, POLL_SECONDS } = process.env;

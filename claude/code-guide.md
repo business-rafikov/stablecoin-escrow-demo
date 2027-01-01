@@ -23,7 +23,7 @@ Numbers on a shared network are explained in the [operating guide](operations.md
 
 ## `import type { Abi } from "viem"`
 
-In `src/abi.ts`.
+In `local/libs/abi.ts`.
 
 - **viem** is the library our tools use to talk to the blockchain.
 - **ABI** means Application Binary Interface. It is the contract's menu: its actions and events, and the details each one needs. viem uses it to translate requests and answers.
@@ -33,4 +33,4 @@ The line `as const satisfies Abi` at the end of each list makes the type check r
 
 ## The invoice number pattern
 
-In `src/invoice.ts`. See [invoice numbers](invoice-numbers.md#the-pattern-in-the-code).
+In `local/libs/invoice.ts`. See [invoice numbers](invoice-numbers.md#the-pattern-in-the-code).

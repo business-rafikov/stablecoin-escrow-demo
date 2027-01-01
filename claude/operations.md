@@ -1,5 +1,7 @@
 # Operating guide
 
+Everything here runs on one local computer. What happens in which order is described in the [sequence of operations](sequence.md).
+
 Needs Node.js 22.18 or newer. Install the exact tested versions first:
 
 ```bash
@@ -10,15 +12,15 @@ npm ci
 
 | Command | Purpose |
 |---|---|
-| `npm run demo` | Play four example orders |
+| `npm run demo` | Play four example orders (`local/demo/index.ts`) |
 | `npm test` | Run all tests |
 | `npm run typecheck` | Build, then check the code's types |
-| `npm run invoice -- generate ACME 2027` | Create an invoice number |
+| `npm run invoice -- generate ACME 2027` | Create an invoice number (`local/tools/invoice.ts`) |
 | `npm run invoice -- check NUMBER [FILE]` | Show the standard form, fingerprint and document hash |
 | `npm run node` | Start a local blockchain |
-| `npm run deploy:local` | Deploy the demo coin and escrow to it |
-| `npm run order -- order.example.json` | Create an order with all three emails |
-| `npm run notifier` | Watch the escrow and send emails |
+| `npm run deploy:local` | Deploy the demo coin and escrow to it (`local/tools/deploy.ts`) |
+| `npm run order -- order.example.json` | Create an order with all three emails (`local/tools/create-order.ts`) |
+| `npm run notifier` | Watch the escrow and send or print emails (`local/server/index.ts`) |
 
 ## Try the notifier locally
 

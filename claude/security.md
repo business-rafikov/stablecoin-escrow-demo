@@ -20,7 +20,7 @@
 - Anyone can create orders. Empty ones cost the notifier nothing, but a stranger who also deposits money causes a few requests and messages without contacts, which are kept and retried.
 - The contract can't judge whether goods were delivered.
 - The buyer chooses the arbiter and terms. The supplier accepts them by delivering, so must check them first.
-- Money sent to the contract without using `fund` can't be recovered.
+- **Coins sent to the contract as an ordinary transfer are lost.** Only `fund` links money to an order, and there is no administrator to return the rest.
 - A permanently frozen wallet can't withdraw, and its share stays locked.
 - Block times are set by the network and can be off by seconds, which doesn't matter for periods of days.
 - Duplicate invoices: see [invoice-numbers.md](invoice-numbers.md). Notifications: see [notifications.md](notifications.md).
@@ -31,8 +31,8 @@
 
 - **Contract (21):** every action, wrong callers, each deadline to the second, duplicates, frozen wallets, fee-deducting coins and a coin that calls back.
 - **Random use (13):** 12 runs of 150 random actions each. After every action, the escrow holds exactly what it owes, no invoice is paid twice, and outsiders and arbiters receive nothing. Together the runs reach every order state.
-- **Tools (11):** invoice numbers, contacts, order creation, a changing order number, and email through a simulated mail server.
-- **Notifier (11):** messages, reminders, freezes, retries, restarts, number of network requests and missing contacts.
+- **Shared code (9):** invoice numbers, contacts, order creation, a changing order number, and the match between tools and contract.
+- **Notifications (13):** email through a simulated mail server, messages, reminders, freezes, retries, restarts, number of network requests and missing contacts.
 
 To test the tests, 12 protections were removed or shifted one at a time. The contract tests detected all 12.
 

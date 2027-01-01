@@ -2,7 +2,7 @@
 
 A buyer wants proof of delivery before paying. A supplier wants proof of funds before shipping. This project puts the money with a neutral program on a blockchain, which pays out only by the rules both sides agreed to.
 
-**This is a demo.** It uses a worthless test coin. It has not been independently audited and must not hold real money.
+**This is a demo for local use and testing.** It uses a worthless test coin. It has not been independently audited and must not hold real money.
 
 ## How an order works
 
@@ -74,6 +74,12 @@ For real use, we recommend that:
 
 This way, nobody depends on one person's word.
 
+## Depositing money
+
+The buyer confirms two requests in their wallet: first a permission for the contract to take the agreed amount, then the deposit for the order.
+
+**Never send coins straight to the contract's address.** The contract couldn't tell which order they belong to, and nobody could return them. They would be lost.
+
 ## What to know before relying on it
 
 - **"Delivered" is the supplier's claim.** A buyer who ignores the delivery notice and both reminders will pay. Check goods and invoice promptly.
@@ -102,6 +108,7 @@ The demo plays four orders on a temporary blockchain inside your computer: an ap
 | Document | Content |
 |---|---|
 | [Decisions](claude/decisions.md) | What was agreed, and why |
+| [Sequence of operations](claude/sequence.md) | Every step and call from launch to payment |
 | [How it works in the real world](claude/how-it-works.md) | Blockchain basics: where things are, launching, addresses, who sees what |
 | [Specification](claude/specification.md) | Exact rules, states and time limits |
 | [Invoice numbers and duplicates](claude/invoice-numbers.md) | Standard form, and what the check can and can't catch |

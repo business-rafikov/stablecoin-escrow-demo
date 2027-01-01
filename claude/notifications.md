@@ -28,7 +28,9 @@ The notifier keeps its own list of orders that still hold money, built from the 
 
 ## Where to run it
 
-On a computer we control, because a blockchain can't send emails or keep data private.
+**In this project, everything runs on one local computer.** The code is in `local/server` because a real service would run it on a server, but it is only a demo of the notifications. The order tool and the notifier share the file `data/contacts.json`, so start both from the same project folder.
+
+A real service would need a computer that it controls, because a blockchain can't send emails or keep data private.
 
 | Place | Suitable for |
 |---|---|

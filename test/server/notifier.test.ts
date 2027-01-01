@@ -3,10 +3,10 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
-import { ContactBook } from "../src/contacts.ts";
-import type { Email } from "../src/mailer.ts";
-import { Notifier } from "../src/notifier.ts";
-import { DAY, KEY_2, setup } from "./helpers.ts";
+import { ContactBook } from "../../local/libs/contacts.ts";
+import type { Email } from "../../local/server/mailer.ts";
+import { Notifier } from "../../local/server/notifier.ts";
+import { DAY, KEY_2, setup } from "../helpers.ts";
 
 const EMAILS = { buyer: "b@rafikov.com", supplier: "s@rafikov.com", arbiter: "a@rafikov.com" };
 const EVERYONE = Object.values(EMAILS);

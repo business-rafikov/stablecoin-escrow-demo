@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { Status } from "../src/abi.ts";
-import { ARBITRATION, DAY, HASH, setup } from "./helpers.ts";
+import { Status } from "../../local/libs/abi.ts";
+import { ARBITRATION, DAY, HASH, setup } from "../helpers.ts";
 import { numberToHex } from "viem";
 
 const RUNS = 12;

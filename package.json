@@ -12,12 +12,12 @@
     "build": "hardhat build",
     "test": "hardhat test",
     "typecheck": "hardhat build && tsc --noEmit",
-    "demo": "hardhat run scripts/demo.ts",
+    "demo": "hardhat run local/demo/index.ts",
     "node": "hardhat node",
-    "deploy:local": "hardhat run scripts/deploy.ts --network localhost",
-    "invoice": "node scripts/invoice.ts",
-    "order": "node scripts/create-order.ts",
-    "notifier": "node scripts/notifier.ts"
+    "deploy:local": "hardhat run local/tools/deploy.ts --network localhost",
+    "invoice": "node local/tools/invoice.ts",
+    "order": "node local/tools/create-order.ts",
+    "notifier": "node local/server/index.ts"
   },
   "dependencies": {
     "@openzeppelin/contracts": "5.6.1",

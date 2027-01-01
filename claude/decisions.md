@@ -4,7 +4,7 @@ Agreed with the project owner on 1 January 2027.
 
 | Topic | Decision | Reason |
 |---|---|---|
-| Purpose | Demo project, no real money | An independent audit would be needed first |
+| Purpose | Demo project for local use and testing, no real money | An independent audit would be needed first |
 | Network | Ethereum-compatible, run on a local chain. A public test network may follow | Widest stablecoin support |
 | Coin | One coin per contract, fixed at deployment. The demo uses a worthless 6-decimal coin | Same precision as USDC and USDT |
 | Control | No owner, fee, pause or upgrade | Nobody can redirect money. The price is that bugs can't be fixed after launch |
@@ -22,6 +22,8 @@ Agreed with the project owner on 1 January 2027.
 | Coin freeze | The notifier warns all parties of affected open orders | The contract itself is not told about a freeze |
 | `LICENSE` | Unchanged | Suitable for a demo, see [licence-review.md](licence-review.md) |
 | Code style | Brackets around the body of every control statement, in all code | Requested by the owner. A line added later can't slip outside the condition unnoticed |
+| Folders | `local` contains `server`, `tools`, `demo` and `libs`, which replace `scripts` and `src` | Shows that everything except the contract runs on the local computer. `server` is only a demo of the notifications, named for clarity |
+| Contacts API and website | Not built. Everything runs on one computer | Needed only for real use |
 | Git | All work is committed directly to `main` | Requested by the owner |
 | Testing on GitHub | **Not set up. Needs the owner's approval first** | Requested by the owner |
 

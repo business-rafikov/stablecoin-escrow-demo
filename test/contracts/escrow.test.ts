@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { artifacts } from "hardhat";
 import { encodeFunctionData, toFunctionSelector, zeroAddress, zeroHash } from "viem";
-import { Status } from "../src/abi.ts";
-import { AMOUNT, ARBITRATION, DAY, HASH, KEY, KEY_2, setup } from "./helpers.ts";
+import { Status } from "../../local/libs/abi.ts";
+import { AMOUNT, ARBITRATION, DAY, HASH, KEY, KEY_2, setup } from "../helpers.ts";
 
 describe("order and deposit", () => {
   it("stores the agreed terms", async () => {

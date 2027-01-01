@@ -16,10 +16,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { network } from "hardhat";
 import { formatUnits, parseUnits, type PublicClient, type WalletClient } from "viem";
-import { ContactBook } from "../src/contacts.ts";
-import { generateInvoiceNumber, invoiceHash, invoiceKey } from "../src/invoice.ts";
-import { Notifier } from "../src/notifier.ts";
-import { createOrder } from "../src/orders.ts";
+import { ContactBook } from "../libs/contacts.ts";
+import { generateInvoiceNumber, invoiceHash, invoiceKey } from "../libs/invoice.ts";
+import { Notifier } from "../server/notifier.ts";
+import { createOrder } from "../libs/orders.ts";
 
 const DAY = 24 * 60 * 60;
 const AMOUNT = parseUnits("1000", 6);

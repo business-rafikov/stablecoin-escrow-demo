@@ -1,6 +1,6 @@
 # Stablecoin escrow for supplier payments
 
-Demo project: a smart contract that holds a buyer's stablecoins and pays the supplier by fixed rules, executed on a blockchain. No real money. All requirements below are implemented unless marked otherwise.
+Demo project: a smart contract that holds a buyer's stablecoins and pays the supplier by fixed rules, executed on a blockchain. No real money. Everything is for local use and testing. All requirements below are implemented unless marked otherwise.
 
 ## Contract requirements
 
@@ -32,7 +32,8 @@ Demo project: a smart contract that holds a buyer's stablecoins and pays the sup
 - **Ask for approval before setting up or running any testing on GitHub.** Not set up yet.
 - Write all code yourself. Do not copy anybody's code.
 - **Code MUST use brackets `{ }` around the body of every control statement**, in Solidity and TypeScript: `if`, `else`, `for`, `while` and `do`. This also applies to one-line bodies and to tests. The body goes on its own line. `else if` may follow `else` directly.
-- Every file in `scripts` and `src` starts with a header comment that explains what it is for. In `scripts`, it also says how to run the file and what it needs.
+- Everything that runs on the local computer is in `local`. Keep the folder rules inside it: `server` and `tools` may use `libs`, but never each other. `libs` uses neither. Only `demo` and `test` may use everything. Code used only by the notifier stays in `server`.
+- Every file in `local` starts with a header comment that explains what it is for. If the file is started by a command, the comment also says how to run it and what it needs.
 - Format code for reading: lines of at most 100 characters where possible, and long lists of fields or parameters with one item per line.
 - Use only libraries whose licences allow commercial use, and list them in `claude/licence-review.md`.
 - Check that `LICENSE` still suits code executed on a blockchain when the project's purpose changes. It was reviewed for demo use and left unchanged.
@@ -57,7 +58,9 @@ Other commands are in `claude/operations.md`.
 |---|---|
 | `contracts/SupplierEscrow.sol` | The escrow contract |
 | `contracts/test/` | Test coins, never for real use |
-| `src/` | Invoice, order, contact, email and notifier code |
-| `scripts/` | Commands: deploy, demo, order, invoice, notifier |
-| `test/` | Tests |
-| `claude/` | Decisions, how it works, specification, code guide, invoice numbers, notifications, operations, security, licence review |
+| `local/server/` | Demo of the notifications: `index.ts` starts it. Runs locally, named for its role in a real service |
+| `local/tools/` | Commands run by hand: deploy, create order, invoice numbers |
+| `local/demo/` | Four example orders, fully simulated |
+| `local/libs/` | Code shared by the other `local` folders, never started directly |
+| `test/` | Tests, arranged like `contracts` and `local` |
+| `claude/` | Decisions, sequence of operations, how it works, specification, code guide, invoice numbers, notifications, operations, security, licence review |

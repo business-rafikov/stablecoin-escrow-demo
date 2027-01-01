@@ -1,21 +1,59 @@
-# Task: Implement escrow contract for supplier payments in stablecoins that will execute exactly in Blockchain.
+# Stablecoin escrow for supplier payments
 
-# What runs on the blockchain
+Demo project: a smart contract that holds a buyer's stablecoins and pays the supplier by fixed rules, executed on a blockchain. No real money. All requirements below are implemented unless marked otherwise.
 
-- Order: the contract stores the buyer, supplier, arbiter, amount and deadlines.
-- Lock: the buyer deposits stablecoins.
-- Delivery: the supplier marks it as delivered and records a hash of the invoice.
-- Release: the buyer approves, or the review period ends without a dispute, and the supplier can withdraw the money.
-- Dispute: the arbiter splits the amount between them, but can't send it anywhere else.
-- Refund: if nothing is delivered by the deadline, the buyer takes the money back.
-- The contract also refuses to pay the same supplier and invoice number twice.
+## Contract requirements
 
-# Implementation details
+- **Order:** stores the buyer, supplier, arbiter, amount and deadlines. The three parties must be different.
+- **Lock:** the buyer deposits the exact amount in stablecoins. An order without a deposit can be cancelled.
+- **Delivery:** the supplier marks it as delivered by the deadline and records the invoice document's hash and the invoice number's fingerprint.
+- **Release:** the buyer approves, or the review ends without a dispute. The supplier then withdraws the money.
+- **Review:** two reminders, the first at least 7 days after delivery and the second at least 7 days after the first. The review ends 7 days after the second. Without both reminders, there is no release without approval.
+- **Dispute:** the buyer can dispute until the review ends. The arbiter splits the amount between buyer and supplier, and can't send it anywhere else.
+- **Silent arbiter:** after the arbitration period, the amount is split 50/50. An odd smallest unit goes to the buyer.
+- **Refund:** if nothing is delivered by the deadline, the buyer takes the money back.
+- **Duplicates:** the same supplier and invoice number can't be paid twice. A number counts as used when delivery is marked, and is free again if the arbiter awards the supplier nothing.
+- **Limits:** delivery deadline at most 365 days ahead, arbitration period 7 to 90 days.
+- **Control:** one fixed coin per contract. No owner, fee, pause or upgrade.
 
-- Do not copy anybody's code; write all by yourself.
-- All used libraries should allow commercial usage of the code.
-- Propose implementation plan before starting.
-- Put all relevant documentation in "/claude" folder.
-- Check LICENSE for applicability to Blockchain-executed code.
-- Implement README file targeted at business readers.
-- Place all details agreed in communication into the documentation.
+## Tool requirements
+
+- **Invoice numbers:** `PREFIX-YEAR-XXXX-XXXX-XXXX-XXXX` with a random part, converted to one standard form before the fingerprint is calculated.
+- **Emails:** required for all three parties when the order tool creates an order. Stored in a private local file, **never on the blockchain or in Git**.
+- **Notifier:** emails the buyer, supplier and arbiter about delivery, both reminders, disputes and coin freezes. Failed emails are retried.
+- **Email provider:** any SMTP provider, by configuration only. Without configuration, messages are printed.
+- **Sample email addresses:** use `rafikov.com`.
+
+## Working rules
+
+- Propose a plan and wait for explicit approval before starting new work.
+- Commit directly to `main`. No separate branches or pull requests.
+- **Ask for approval before setting up or running any testing on GitHub.** Not set up yet.
+- Write all code yourself. Do not copy anybody's code.
+- Use only libraries whose licences allow commercial use, and list them in `claude/licence-review.md`.
+- Check that `LICENSE` still suits code executed on a blockchain when the project's purpose changes. It was reviewed for demo use and left unchanged.
+- Keep `README.md` written for business readers.
+- Put all other documentation in the `claude` folder, and record every detail agreed in communication in `claude/decisions.md`.
+- When a rule changes, update the contract, tests, `README.md`, the `claude` folder and this file together.
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `npm ci` | Install the exact tested versions |
+| `npm test` | Build and run all tests |
+| `npm run typecheck` | Build and check types |
+| `npm run demo` | Play four example orders |
+
+Other commands are in `claude/operations.md`.
+
+## Where things are
+
+| Path | Content |
+|---|---|
+| `contracts/SupplierEscrow.sol` | The escrow contract |
+| `contracts/test/` | Test coins, never for real use |
+| `src/` | Invoice, order, contact, email and notifier code |
+| `scripts/` | Commands: deploy, demo, order, invoice, notifier |
+| `test/` | Tests |
+| `claude/` | Decisions, specification, invoice numbers, notifications, operations, security, licence review |

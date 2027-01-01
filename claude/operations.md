@@ -1,0 +1,52 @@
+# Operating guide
+
+Needs Node.js 22.18 or newer. Install the exact tested versions first:
+
+```bash
+npm ci
+```
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `npm run demo` | Play four example orders |
+| `npm test` | Run all tests |
+| `npm run typecheck` | Build, then check the code's types |
+| `npm run invoice -- generate ACME 2027` | Create an invoice number |
+| `npm run invoice -- check NUMBER [FILE]` | Show the standard form, fingerprint and document hash |
+| `npm run node` | Start a local blockchain |
+| `npm run deploy:local` | Deploy the demo coin and escrow to it |
+| `npm run order -- order.example.json` | Create an order with all three emails |
+| `npm run notifier` | Watch the escrow and send emails |
+
+## Try the notifier locally
+
+1. In one terminal, run `npm run node`.
+2. In a second one, run `npm run deploy:local`.
+3. Copy `.env.example` to `.env`, and enter the printed `ESCROW_ADDRESS` and `START_BLOCK`.
+4. Run `npm run order -- order.example.json`, then `npm run notifier`.
+
+After restarting the local blockchain, delete the `data` folder. It describes the previous chain.
+
+The order tool and notifier use wallets managed by the connected node, as the local chain offers. They never ask for a private key. A public network would need a wallet connection, which is not built.
+
+## Solidity 0.8.39
+
+Solidity is the language of the contract. Its compiler turns the readable code into the instructions a blockchain executes.
+
+- **The version number:** `0.8` is the language generation, and `39` is the release within it.
+- **Why exactly one release:** another compiler release can produce different instructions. Fixing it means that the tested program is the deployed program, and that others can verify it. The contract refuses to compile with any other version.
+- **Why the 0.8 generation:** calculations that exceed a number's limits stop with an error instead of silently giving a wrong amount.
+- **Why not 0.9.0:** it starts a new generation that may change the language. The OpenZeppelin library used here declares support for 0.8 only and doesn't compile with it.
+- **Target:** instructions are limited to Ethereum's "Cancun" generation, so that more networks can run them.
+
+The compiler comes from the npm package `solc`, fixed to the same version.
+
+## Dependencies
+
+`package-lock.json` fixes every version. Two indirect build tools, `zod` and `tmp`, are raised to versions without known vulnerabilities by `overrides` in `package.json`. `npm audit` reported none on 1 January 2027.
+
+## Testing on GitHub
+
+Not set up. It needs the project owner's approval first.

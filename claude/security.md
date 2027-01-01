@@ -1,0 +1,37 @@
+# Security notes
+
+**Not independently audited. Don't use it with real money.**
+
+## Protections
+
+- **Fixed recipients:** money can only reach the order's buyer or supplier. No function accepts another recipient.
+- **No administrator:** there is no privileged account to steal or misuse.
+- **Separate withdrawals:** a frozen or broken wallet on one side can't block the other.
+- **Re-entrancy:** records are updated before money moves, and a lock stops a coin from calling back in.
+- **Exact deposits:** a deposit that arrives short is refused.
+- **No overlapping deadlines:** at every moment either the earlier action or the later one is allowed, never both.
+- **No dead ends:** whatever one party fails to do, another can move the order on after the deadline.
+
+## Known limits
+
+- Bugs can't be fixed after deployment. A new contract would be needed, and open orders would stay in the old one.
+- A dishonest arbiter can give everything to either side. An arbiter working secretly with the buyer could take back payment for delivered goods.
+- The contract can't judge whether goods were delivered.
+- The buyer chooses the arbiter and terms. The supplier accepts them by delivering, so must check them first.
+- Money sent to the contract without using `fund` can't be recovered.
+- A permanently frozen wallet can't withdraw, and its share stays locked.
+- Block times are set by the network and can be off by seconds, which doesn't matter for periods of days.
+- Duplicate invoices: see [invoice-numbers.md](invoice-numbers.md). Notifications: see [notifications.md](notifications.md).
+
+## Tests
+
+48 tests passed on 1 January 2027, in the development environment only:
+
+- **Contract (21):** every action, wrong callers, each deadline to the second, duplicates, frozen wallets, fee-deducting coins and a coin that calls back.
+- **Random use (13):** 12 runs of 150 random actions each. After every action, the escrow holds exactly what it owes, no invoice is paid twice, and outsiders and arbiters receive nothing. Together the runs reach every order state.
+- **Tools (8):** invoice numbers, contacts, order creation, and email through a simulated mail server.
+- **Notifier (6):** messages, reminders, freezes, retries, restarts and missing contacts.
+
+To test the tests, 12 protections were removed or shifted one at a time. The contract tests detected all 12.
+
+**Not tested:** a real email provider, a public network, and real stablecoins.

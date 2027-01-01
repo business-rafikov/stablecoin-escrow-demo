@@ -34,7 +34,9 @@ describe("invoice numbers", () => {
   it("generates valid, distinct numbers", () => {
     const numbers = Array.from({ length: 2000 }, () => generateInvoiceNumber("acme", 2027));
     assert.equal(new Set(numbers).size, numbers.length);
-    for (const number of numbers) assert.match(number, /^ACME-2027-/);
+    for (const number of numbers) {
+      assert.match(number, /^ACME-2027-/);
+    }
     assert.throws(() => generateInvoiceNumber("too long a prefix"));
   });
 });
@@ -90,13 +92,28 @@ describe("email provider", () => {
           const line = buffer.slice(0, end);
           buffer = buffer.slice(end + 2);
           lines.push(line);
-          if (inData) { if (line === ".") { inData = false; reply("250 stored"); } continue; }
-          if (/^EHLO/i.test(line)) reply("250-test\r\n250 AUTH PLAIN");
-          else if (/^AUTH/i.test(line)) reply("235 ok");
-          else if (/^RCPT/i.test(line)) reply(refuse ? "550 refused" : "250 ok");
-          else if (/^DATA/i.test(line)) { inData = true; reply("354 go"); }
-          else if (/^QUIT/i.test(line)) { reply("221 bye"); socket.end(); }
-          else reply("250 ok");
+          if (inData) {
+            if (line === ".") {
+              inData = false;
+              reply("250 stored");
+            }
+            continue;
+          }
+          if (/^EHLO/i.test(line)) {
+            reply("250-test\r\n250 AUTH PLAIN");
+          } else if (/^AUTH/i.test(line)) {
+            reply("235 ok");
+          } else if (/^RCPT/i.test(line)) {
+            reply(refuse ? "550 refused" : "250 ok");
+          } else if (/^DATA/i.test(line)) {
+            inData = true;
+            reply("354 go");
+          } else if (/^QUIT/i.test(line)) {
+            reply("221 bye");
+            socket.end();
+          } else {
+            reply("250 ok");
+          }
         }
       });
     });
@@ -124,5 +141,7 @@ it("the tools' description of the contract matches the compiled contract", async
     const item = list.find((i) => i.name === name);
     return item && [item.type, item.stateMutability, fields(item.inputs), fields(item.outputs)];
   };
-  for (const { name } of escrowAbi) assert.deepEqual(shape(name, escrowAbi), shape(name, abi), name);
+  for (const { name } of escrowAbi) {
+    assert.deepEqual(shape(name, escrowAbi), shape(name, abi), name);
+  }
 });

@@ -8,7 +8,9 @@ try {
   } else if (command === "check" && value) {
     console.log(`Standard form:        ${requireInvoiceNumber(value)}`);
     console.log(`Number fingerprint:   ${invoiceKey(value)}`);
-    if (extra) console.log(`Document hash:        ${invoiceHash(readFileSync(extra))}`);
+    if (extra) {
+      console.log(`Document hash:        ${invoiceHash(readFileSync(extra))}`);
+    }
   } else {
     console.log("npm run invoice -- generate PREFIX [YEAR]\nnpm run invoice -- check NUMBER [INVOICE_FILE]");
     process.exitCode = 1;

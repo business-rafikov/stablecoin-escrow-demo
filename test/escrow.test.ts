@@ -124,8 +124,11 @@ describe("duplicate invoices", () => {
       await s.escrow.write.resolveDispute([first.id, award], s.by(s.arbiter));
       const second = await s.funded();
       const again = s.escrow.write.markDelivered([second.id, KEY, HASH], s.by(s.supplier));
-      if (free) await again;
-      else await s.viem.assertions.revertWithCustomError(again, s.escrow, "DuplicateInvoice");
+      if (free) {
+        await again;
+      } else {
+        await s.viem.assertions.revertWithCustomError(again, s.escrow, "DuplicateInvoice");
+      }
     }
   });
 });

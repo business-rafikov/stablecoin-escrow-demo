@@ -4,9 +4,13 @@ import { ContactBook } from "./contacts.ts";
 
 /** Settings shared by the command-line tools, from .env or the environment. */
 export async function loadSettings() {
-  if (existsSync(".env")) process.loadEnvFile(".env");
+  if (existsSync(".env")) {
+    process.loadEnvFile(".env");
+  }
   const { RPC_URL = "http://127.0.0.1:8545", ESCROW_ADDRESS } = process.env;
-  if (!ESCROW_ADDRESS) throw new Error("ESCROW_ADDRESS is not set. See .env.example.");
+  if (!ESCROW_ADDRESS) {
+    throw new Error("ESCROW_ADDRESS is not set. See .env.example.");
+  }
 
   const escrow = getAddress(ESCROW_ADDRESS);
   const publicClient = createPublicClient({ transport: http(RPC_URL) });

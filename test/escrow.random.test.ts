@@ -55,7 +55,9 @@ for (let seed = 1; seed <= RUNS; seed++) {
         () => w.cancelOrder(args, caller(order.buyer)),
         () => w.withdraw(args, caller(random(2) ? order.supplier : order.buyer)),
       ];
-      if (random(4) === 0) await s.time.increase(random(10) * DAY + 1);
+      if (random(4) === 0) {
+        await s.time.increase(random(10) * DAY + 1);
+      }
       const now = await s.time.latest();
       try {
         // Half of the time pick an action that suits the order's state, otherwise any action.
@@ -90,7 +92,9 @@ for (let seed = 1; seed <= RUNS; seed++) {
       }
       assert.equal(await s.token.read.balanceOf([s.escrow.address]), owed, `step ${step}`);
     }
-    for (const status of reached) reachedOverall.add(status);
+    for (const status of reached) {
+      reachedOverall.add(status);
+    }
     const balances = await Promise.all([...wallets.map(s.addr), s.escrow.address].map((a) => s.token.read.balanceOf([a])));
     assert.equal(balances.reduce((a, b) => a + b), supply);
     assert.equal(await s.token.read.balanceOf([s.addr(s.arbiter)]), 0n);

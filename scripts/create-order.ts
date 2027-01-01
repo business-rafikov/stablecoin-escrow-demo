@@ -6,7 +6,9 @@ import { loadSettings } from "../src/settings.ts";
 
 const DAY = 24 * 60 * 60;
 const path = process.argv[2];
-if (!path) throw new Error("Usage: npm run order -- ORDER_FILE (see order.example.json)");
+if (!path) {
+  throw new Error("Usage: npm run order -- ORDER_FILE (see order.example.json)");
+}
 const input = JSON.parse(readFileSync(path, "utf8"));
 
 const { escrow, publicClient, walletClient, contacts } = await loadSettings();

@@ -5,7 +5,9 @@ import { getAddress } from "viem";
 const { viem } = await network.create();
 const publicClient = await viem.getPublicClient();
 const [deployer] = await viem.getWalletClients();
-if (!deployer) throw new Error("The network offers no wallet to deploy from.");
+if (!deployer) {
+  throw new Error("The network offers no wallet to deploy from.");
+}
 
 let token = process.env.TOKEN_ADDRESS ? getAddress(process.env.TOKEN_ADDRESS) : undefined;
 if (!token) {

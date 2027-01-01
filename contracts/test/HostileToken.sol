@@ -37,7 +37,9 @@ contract HostileToken is ERC20("Hostile", "BAD") {
 
     function _update(address from, address to, uint256 amount) internal override {
         super._update(from, to, amount);
-        if (fee != 0 && from != address(0) && to != address(0)) super._update(to, address(0), fee);
+        if (fee != 0 && from != address(0) && to != address(0)) {
+            super._update(to, address(0), fee);
+        }
         if (callTarget != address(0)) {
             address target = callTarget;
             callTarget = address(0);

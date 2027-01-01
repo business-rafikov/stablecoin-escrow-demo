@@ -15,7 +15,11 @@ async function start(options: { contacts?: boolean; confirmations?: bigint } = {
   const s = await setup();
   const dir = mkdtempSync(join(tmpdir(), "escrow-"));
   const contacts = new ContactBook(join(dir, "contacts.json"), 31337, s.escrow.address);
-  if (options.contacts !== false) for (const id of [1n, 2n]) contacts.set(id, EMAILS);
+  if (options.contacts !== false) {
+    for (const id of [1n, 2n]) {
+      contacts.set(id, EMAILS);
+    }
+  }
   const sent: Email[] = [];
   const logs: string[] = [];
   const mail = { down: false };
@@ -27,7 +31,9 @@ async function start(options: { contacts?: boolean; confirmations?: bigint } = {
     statePath,
     confirmations: options.confirmations,
     send: async (email) => {
-      if (mail.down) throw new Error("mailbox unavailable");
+      if (mail.down) {
+        throw new Error("mailbox unavailable");
+      }
       sent.push(email);
     },
     recordReminder: async (id) => void (await s.escrow.write.recordReminder([id], s.by(s.stranger))),
@@ -45,7 +51,10 @@ async function start(options: { contacts?: boolean; confirmations?: bigint } = {
 
 const expectAll = (emails: Email[], subject: RegExp, text = /./) => {
   assert.deepEqual(emails.map((e) => e.to), EVERYONE);
-  for (const email of emails) { assert.match(email.subject, subject); assert.match(email.text, text); }
+  for (const email of emails) {
+    assert.match(email.subject, subject);
+    assert.match(email.text, text);
+  }
 };
 
 it("emails buyer, supplier and arbiter about delivery and both reminders, once each", async () => {

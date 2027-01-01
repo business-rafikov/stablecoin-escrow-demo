@@ -17,6 +17,7 @@ Agreed with the project owner on 1 January 2027.
 | Email recipients | Buyer, supplier and arbiter get every message, including reminders | Requested by the owner |
 | Coin freeze | The notifier warns all parties of affected open orders | The contract itself is not told about a freeze |
 | `LICENSE` | Unchanged | Suitable for a demo, see [licence-review.md](licence-review.md) |
+| Code style | Brackets around the body of every control statement, in all code | Requested by the owner. A line added later can't slip outside the condition unnoticed |
 | Git | All work is committed directly to `main` | Requested by the owner |
 | Testing on GitHub | **Not set up. Needs the owner's approval first** | Requested by the owner |
 

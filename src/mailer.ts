@@ -19,12 +19,18 @@ export const printEmail: SendEmail = async ({ to, subject, text }) => {
 /** Uses the configured email provider, or prints messages when none is configured. */
 export function mailerFromEnv(env: Record<string, string | undefined>): SendEmail {
   const missing = VARIABLES.filter((name) => !env[name]);
-  if (missing.length === VARIABLES.length) return printEmail;
-  if (missing.length > 0) throw new Error(`Email settings are incomplete. Missing: ${missing.join(", ")}`);
+  if (missing.length === VARIABLES.length) {
+    return printEmail;
+  }
+  if (missing.length > 0) {
+    throw new Error(`Email settings are incomplete. Missing: ${missing.join(", ")}`);
+  }
 
   const host = env.SMTP_HOST!;
   const port = Number(env.SMTP_PORT);
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("SMTP_PORT is not a valid port.");
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error("SMTP_PORT is not a valid port.");
+  }
 
   const transport = nodemailer.createTransport({
     host,

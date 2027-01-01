@@ -41,7 +41,9 @@ export async function createOrder(
   });
   const receipt = await clients.publicClient.waitForTransactionReceipt({ hash });
   const [created] = parseEventLogs({ abi: escrowAbi, eventName: "OrderCreated", logs: receipt.logs });
-  if (receipt.status !== "success" || !created) throw new Error(`Order creation failed: ${hash}`);
+  if (receipt.status !== "success" || !created) {
+    throw new Error(`Order creation failed: ${hash}`);
+  }
 
   contacts.set(created.args.orderId, emails);
   return created.args.orderId;

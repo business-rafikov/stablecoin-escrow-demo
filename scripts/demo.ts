@@ -15,7 +15,9 @@ const { viem, networkHelpers } = await network.create();
 const { time } = networkHelpers;
 const client = await viem.getPublicClient();
 const [buyer, supplier, arbiter] = await viem.getWalletClients();
-if (!buyer || !supplier || !arbiter) throw new Error("The demo needs three wallets.");
+if (!buyer || !supplier || !arbiter) {
+  throw new Error("The demo needs three wallets.");
+}
 const asSupplier = { account: supplier.account };
 const asArbiter = { account: arbiter.account };
 
@@ -85,7 +87,9 @@ try {
     await deliver(second, invoice.toLowerCase());
     throw new Error("The duplicate invoice was accepted.");
   } catch (error) {
-    if (!String(error).includes("DuplicateInvoice")) throw error;
+    if (!String(error).includes("DuplicateInvoice")) {
+      throw error;
+    }
     step(`Invoice ${invoice.toLowerCase()} refused: already used`);
   }
   await time.increase(31 * DAY);

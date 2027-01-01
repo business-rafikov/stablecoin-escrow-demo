@@ -23,13 +23,20 @@ contract DemoStablecoin is ERC20("Demo Dollar", "dUSD") {
 
     function setFrozen(address account, bool value) external {
         frozen[account] = value;
-        if (value) emit Blacklisted(account);
-        else emit UnBlacklisted(account);
+        if (value) {
+            emit Blacklisted(account);
+        } else {
+            emit UnBlacklisted(account);
+        }
     }
 
     function _update(address from, address to, uint256 amount) internal override {
-        if (frozen[from]) revert AccountFrozen(from);
-        if (frozen[to]) revert AccountFrozen(to);
+        if (frozen[from]) {
+            revert AccountFrozen(from);
+        }
+        if (frozen[to]) {
+            revert AccountFrozen(to);
+        }
         super._update(from, to, amount);
     }
 }

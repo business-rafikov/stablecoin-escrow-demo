@@ -95,7 +95,9 @@ contract SupplierEscrow is ReentrancyGuard {
     error AllRemindersRecorded();
 
     constructor(IERC20 token_) {
-        if (address(token_).code.length == 0) revert InvalidToken();
+        if (address(token_).code.length == 0) {
+            revert InvalidToken();
+        }
         token = token_;
     }
 
@@ -112,8 +114,12 @@ contract SupplierEscrow is ReentrancyGuard {
         if (
             supplier == address(0) || arbiter == address(0) || supplier == arbiter || supplier == msg.sender
                 || arbiter == msg.sender
-        ) revert InvalidParties();
-        if (amount == 0) revert InvalidAmount();
+        ) {
+            revert InvalidParties();
+        }
+        if (amount == 0) {
+            revert InvalidAmount();
+        }
         if (deliveryDeadline <= block.timestamp || deliveryDeadline > block.timestamp + MAX_DELIVERY_TIME) {
             revert InvalidDeliveryDeadline();
         }
@@ -146,7 +152,9 @@ contract SupplierEscrow is ReentrancyGuard {
     function fund(uint256 orderId) external nonReentrant {
         Order storage order = _inStatus(orderId, Status.Created);
         _onlyParty(order.buyer);
-        if (block.timestamp > order.deliveryDeadline) revert DeadlinePassed();
+        if (block.timestamp > order.deliveryDeadline) {
+            revert DeadlinePassed();
+        }
 
         uint256 amount = order.amount;
         order.status = Status.Funded;
@@ -155,7 +163,9 @@ contract SupplierEscrow is ReentrancyGuard {
         // Coins that deduct a fee would leave the escrow short, so the exact amount must arrive.
         uint256 balanceBefore = token.balanceOf(address(this));
         token.safeTransferFrom(msg.sender, address(this), amount);
-        if (token.balanceOf(address(this)) != balanceBefore + amount) revert UnexpectedTokenAmount();
+        if (token.balanceOf(address(this)) != balanceBefore + amount) {
+            revert UnexpectedTokenAmount();
+        }
     }
 
     // ---------------------------------------------------------------- Delivery and review
@@ -166,12 +176,18 @@ contract SupplierEscrow is ReentrancyGuard {
     function markDelivered(uint256 orderId, bytes32 invoiceKey, bytes32 invoiceHash) external {
         Order storage order = _inStatus(orderId, Status.Funded);
         _onlyParty(order.supplier);
-        if (block.timestamp > order.deliveryDeadline) revert DeadlinePassed();
-        if (invoiceKey == 0 || invoiceHash == 0) revert InvalidInvoice();
+        if (block.timestamp > order.deliveryDeadline) {
+            revert DeadlinePassed();
+        }
+        if (invoiceKey == 0 || invoiceHash == 0) {
+            revert InvalidInvoice();
+        }
 
         // Claimed here, by the supplier, so that nobody else can use up a supplier's invoice numbers.
         uint256 existing = _invoiceOrder[msg.sender][invoiceKey];
-        if (existing != 0) revert DuplicateInvoice(existing);
+        if (existing != 0) {
+            revert DuplicateInvoice(existing);
+        }
         _invoiceOrder[msg.sender][invoiceKey] = orderId;
 
         order.invoiceKey = invoiceKey;
@@ -184,8 +200,12 @@ contract SupplierEscrow is ReentrancyGuard {
     /// @notice Records a reminder to the buyer. Anyone may call this once a reminder is due.
     function recordReminder(uint256 orderId) external {
         Order storage order = _inStatus(orderId, Status.Delivered);
-        if (order.reminders == REQUIRED_REMINDERS) revert AllRemindersRecorded();
-        if (block.timestamp < order.lastNoticeAt + REMINDER_INTERVAL) revert TooEarly();
+        if (order.reminders == REQUIRED_REMINDERS) {
+            revert AllRemindersRecorded();
+        }
+        if (block.timestamp < order.lastNoticeAt + REMINDER_INTERVAL) {
+            revert TooEarly();
+        }
 
         order.lastNoticeAt = uint40(block.timestamp);
         emit ReminderRecorded(orderId, ++order.reminders);
@@ -201,7 +221,9 @@ contract SupplierEscrow is ReentrancyGuard {
     /// @notice Releases the payment when the review ended without a dispute. Anyone may call this.
     function releaseAfterReview(uint256 orderId) external {
         Order storage order = _inStatus(orderId, Status.Delivered);
-        if (block.timestamp <= _reviewEndsAt(order)) revert TooEarly();
+        if (block.timestamp <= _reviewEndsAt(order)) {
+            revert TooEarly();
+        }
         _release(orderId, order, false);
     }
 
@@ -209,7 +231,9 @@ contract SupplierEscrow is ReentrancyGuard {
     function refund(uint256 orderId) external nonReentrant {
         Order storage order = _inStatus(orderId, Status.Funded);
         _onlyParty(order.buyer);
-        if (block.timestamp <= order.deliveryDeadline) revert TooEarly();
+        if (block.timestamp <= order.deliveryDeadline) {
+            revert TooEarly();
+        }
 
         uint256 amount = order.amount;
         order.status = Status.Refunded;
@@ -223,7 +247,9 @@ contract SupplierEscrow is ReentrancyGuard {
     function openDispute(uint256 orderId) external {
         Order storage order = _inStatus(orderId, Status.Delivered);
         _onlyParty(order.buyer);
-        if (block.timestamp > _reviewEndsAt(order)) revert DeadlinePassed();
+        if (block.timestamp > _reviewEndsAt(order)) {
+            revert DeadlinePassed();
+        }
 
         order.disputedAt = uint40(block.timestamp);
         order.status = Status.Disputed;
@@ -234,8 +260,12 @@ contract SupplierEscrow is ReentrancyGuard {
     function resolveDispute(uint256 orderId, uint128 supplierAmount) external {
         Order storage order = _inStatus(orderId, Status.Disputed);
         _onlyParty(order.arbiter);
-        if (block.timestamp > order.disputedAt + order.arbitrationPeriod) revert DeadlinePassed();
-        if (supplierAmount > order.amount) revert InvalidAmount();
+        if (block.timestamp > order.disputedAt + order.arbitrationPeriod) {
+            revert DeadlinePassed();
+        }
+        if (supplierAmount > order.amount) {
+            revert InvalidAmount();
+        }
         _settleDispute(orderId, order, supplierAmount, true);
     }
 
@@ -243,7 +273,9 @@ contract SupplierEscrow is ReentrancyGuard {
     /// @dev An odd smallest unit goes to the buyer.
     function settleExpiredDispute(uint256 orderId) external {
         Order storage order = _inStatus(orderId, Status.Disputed);
-        if (block.timestamp <= order.disputedAt + order.arbitrationPeriod) revert TooEarly();
+        if (block.timestamp <= order.disputedAt + order.arbitrationPeriod) {
+            revert TooEarly();
+        }
         _settleDispute(orderId, order, order.amount / 2, false);
     }
 
@@ -263,7 +295,9 @@ contract SupplierEscrow is ReentrancyGuard {
         } else {
             revert NotAuthorized();
         }
-        if (amount == 0) revert NothingToWithdraw();
+        if (amount == 0) {
+            revert NothingToWithdraw();
+        }
 
         emit Withdrawn(orderId, msg.sender, amount);
         token.safeTransfer(msg.sender, amount);
@@ -290,16 +324,22 @@ contract SupplierEscrow is ReentrancyGuard {
 
     function _inStatus(uint256 orderId, Status expected) private view returns (Order storage order) {
         order = _orders[orderId];
-        if (order.status != expected) revert WrongStatus(order.status);
+        if (order.status != expected) {
+            revert WrongStatus(order.status);
+        }
     }
 
     function _onlyParty(address party) private view {
-        if (msg.sender != party) revert NotAuthorized();
+        if (msg.sender != party) {
+            revert NotAuthorized();
+        }
     }
 
     /// @dev Without all reminders the review stays open, however much time has passed.
     function _reviewEndsAt(Order storage order) private view returns (uint256) {
-        if (order.reminders < REQUIRED_REMINDERS) return type(uint256).max;
+        if (order.reminders < REQUIRED_REMINDERS) {
+            return type(uint256).max;
+        }
         return order.lastNoticeAt + REMINDER_INTERVAL;
     }
 
@@ -315,7 +355,9 @@ contract SupplierEscrow is ReentrancyGuard {
         order.supplierDue = supplierAmount;
         order.buyerDue = buyerAmount;
         // An unpaid invoice may be submitted again with a new order.
-        if (supplierAmount == 0) delete _invoiceOrder[order.supplier][order.invoiceKey];
+        if (supplierAmount == 0) {
+            delete _invoiceOrder[order.supplier][order.invoiceKey];
+        }
         emit DisputeSettled(orderId, supplierAmount, buyerAmount, byArbiter);
     }
 }

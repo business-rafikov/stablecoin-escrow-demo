@@ -66,14 +66,18 @@ export class Notifier {
 
   async #recordDueReminders(): Promise<void> {
     const { client, recordReminder } = this.#options;
-    if (!recordReminder) return;
+    if (!recordReminder) {
+      return;
+    }
     const { timestamp } = await client.getBlock();
     for await (const [orderId, order] of this.#orders()) {
       const due =
         order.status === Status.Delivered &&
         order.reminders < REQUIRED_REMINDERS &&
         timestamp >= BigInt(order.lastNoticeAt + REMINDER_INTERVAL);
-      if (!due) continue;
+      if (!due) {
+        continue;
+      }
       try {
         await recordReminder(orderId);
       } catch (error) {
@@ -108,7 +112,9 @@ export class Notifier {
 
       for (const log of escrowEvents) {
         const content = await this.#describe(log, coin);
-        if (content) add(log, log.args.orderId, content.subject, content.text);
+        if (content) {
+          add(log, log.args.orderId, content.subject, content.text);
+        }
       }
       for (const log of coinEvents) {
         const account = log.eventName === "Pause" || log.eventName === "Unpause" ? undefined : log.args.account;
@@ -121,7 +127,9 @@ export class Notifier {
             : `The wallet ${account}`;
         for await (const [orderId, order] of this.#orders()) {
           const party = ROLES.find((role) => account && isAddressEqual(order[role], account));
-          if (!isOpen(order) || !(affectsAll || party)) continue;
+          if (!isOpen(order) || !(affectsAll || party)) {
+            continue;
+          }
           const who = party && !affectsAll ? ` It belongs to the ${party}.` : "";
           add(
             log,
@@ -222,7 +230,9 @@ export class Notifier {
   }
 
   async #loadCoin() {
-    if (this.#coin) return this.#coin;
+    if (this.#coin) {
+      return this.#coin;
+    }
     const { client, escrow } = this.#options;
     const address = await client.readContract({ address: escrow, abi: escrowAbi, functionName: "token" });
     const symbol = await client.readContract({ address, abi: erc20Abi, functionName: "symbol" });

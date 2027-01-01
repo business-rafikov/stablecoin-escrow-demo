@@ -19,6 +19,17 @@ A buyer wants proof of delivery before paying. A supplier wants proof of funds b
 | the arbiter doesn't decide in time | the amount is split 50/50 |
 | the supplier submits the same invoice number twice | the second one is refused |
 
+## Time limits
+
+The buyer sets two time limits for each order. The contract accepts them only within this range:
+
+| Time limit | Allowed range | Why |
+|---|---|---|
+| Delivery deadline | At most 365 days after the order is created | The buyer can't take the deposit back before this deadline. A typing error, such as the year 2072 instead of 2027, could otherwise lock the money for decades. |
+| Time for the arbiter to decide | 7 to 90 days after a dispute is opened | At least 7 days gives the arbiter a fair chance to look at the case. At most 90 days means neither side waits too long for the 50/50 split. |
+
+The contract refuses an order outside these ranges, so no money is deposited. The ranges are the same for every order and can't be changed after launch. A delivery that takes longer than a year would need a new version of the contract.
+
 ## Who can do what
 
 - **Buyer:** deposit, approve, dispute, and take a refund after a missed deadline.

@@ -25,11 +25,11 @@
 
 ## Tests
 
-48 tests passed on 1 January 2027, in the development environment only:
+51 tests passed on 1 January 2027, in the development environment only:
 
 - **Contract (21):** every action, wrong callers, each deadline to the second, duplicates, frozen wallets, fee-deducting coins and a coin that calls back.
 - **Random use (13):** 12 runs of 150 random actions each. After every action, the escrow holds exactly what it owes, no invoice is paid twice, and outsiders and arbiters receive nothing. Together the runs reach every order state.
-- **Tools (8):** invoice numbers, contacts, order creation, and email through a simulated mail server.
+- **Tools (11):** invoice numbers, contacts, order creation, a changing order number, and email through a simulated mail server.
 - **Notifier (6):** messages, reminders, freezes, retries, restarts and missing contacts.
 
 To test the tests, 12 protections were removed or shifted one at a time. The contract tests detected all 12.

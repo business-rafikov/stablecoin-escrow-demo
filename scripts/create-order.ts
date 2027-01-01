@@ -11,11 +11,14 @@ if (!path) {
 }
 const input = JSON.parse(readFileSync(path, "utf8"));
 
-const { escrow, publicClient, walletClient, contacts } = await loadSettings();
+const { escrow, publicClient, walletClient, contacts, confirmations } = await loadSettings();
 const token = await publicClient.readContract({ address: escrow, abi: escrowAbi, functionName: "token" });
 const decimals = await publicClient.readContract({ address: token, abi: erc20Abi, functionName: "decimals" });
 const { timestamp } = await publicClient.getBlock();
 
+if (confirmations > 0n) {
+  console.log(`Creating the order, then waiting for ${confirmations} more blocks. Keep this running.`);
+}
 const orderId = await createOrder({ publicClient, walletClient }, escrow, getAddress(input.buyer), contacts, {
   supplier: getAddress(input.supplier),
   arbiter: getAddress(input.arbiter),
@@ -23,5 +26,5 @@ const orderId = await createOrder({ publicClient, walletClient }, escrow, getAdd
   deliveryDeadline: Number(timestamp) + input.deliveryDays * DAY,
   arbitrationPeriod: input.arbitrationDays * DAY,
   emails: input.emails,
-});
+}, { confirmations });
 console.log(`Order ${orderId} created. Emails are stored in data/contacts.json on this computer only.`);

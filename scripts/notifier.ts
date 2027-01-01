@@ -5,8 +5,8 @@ import { mailerFromEnv } from "../src/mailer.ts";
 import { Notifier } from "../src/notifier.ts";
 import { loadSettings } from "../src/settings.ts";
 
-const { escrow, publicClient, walletClient, contacts } = await loadSettings();
-const { START_BLOCK, CONFIRMATIONS, REMINDER_ACCOUNT, POLL_SECONDS } = process.env;
+const { escrow, publicClient, walletClient, contacts, confirmations } = await loadSettings();
+const { START_BLOCK, REMINDER_ACCOUNT, POLL_SECONDS } = process.env;
 
 const notifier = new Notifier({
   client: publicClient,
@@ -15,7 +15,7 @@ const notifier = new Notifier({
   send: mailerFromEnv(process.env),
   statePath: `data/notifier-${await publicClient.getChainId()}-${escrow.toLowerCase()}.json`,
   startBlock: BigInt(START_BLOCK || 0),
-  confirmations: BigInt(CONFIRMATIONS || 0),
+  confirmations,
   recordReminder: REMINDER_ACCOUNT
     ? async (orderId) => {
         const hash = await walletClient.writeContract({

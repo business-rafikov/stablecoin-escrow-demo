@@ -20,6 +20,7 @@ Demo project: a smart contract that holds a buyer's stablecoins and pays the sup
 
 - **Invoice numbers:** `PREFIX-YEAR-XXXX-XXXX-XXXX-XXXX` with a random part, converted to one standard form before the fingerprint is calculated.
 - **Emails:** required for all three parties when the order tool creates an order. Stored in a private local file, **never on the blockchain or in Git**.
+- **Confirmations:** the order tool and notifier wait for a configured number of blocks before trusting an order number or event.
 - **Notifier:** emails the buyer, supplier and arbiter about delivery, both reminders, disputes and coin freezes. Failed emails are retried.
 - **Email provider:** any SMTP provider, by configuration only. Without configuration, messages are printed.
 - **Sample email addresses:** use `rafikov.com`.

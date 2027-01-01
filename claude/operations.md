@@ -31,6 +31,20 @@ After restarting the local blockchain, delete the `data` folder. It describes th
 
 The order tool and notifier use wallets managed by the connected node, as the local chain offers. They never ask for a private key. A public network would need a wallet connection, which is not built.
 
+## Order numbers and confirmations
+
+Each local chain is private, so two people running the demo both have an order 1, and these orders are unrelated.
+
+On a shared network, the contract is deployed once. The network puts all requests into one sequence, and order numbers follow that sequence. Very recent blocks can occasionally be replaced, which could swap the numbers of two new orders.
+
+The order tool therefore waits for `CONFIRMATIONS` further blocks, reads the number again, and only then stores the emails under it. The notifier waits equally long before it trusts an event.
+
+- **Public networks:** set 12 or more.
+- **Local chain:** keep 0. It creates no blocks by itself, so waiting would not end.
+- **After 30 minutes without confirmation,** the tool stops and stores no emails. The order may still be created, so check before creating another.
+
+Wait for the tool to print the order number before depositing money.
+
 ## Solidity 0.8.39
 
 Solidity is the language of the contract. Its compiler turns the readable code into the instructions a blockchain executes.

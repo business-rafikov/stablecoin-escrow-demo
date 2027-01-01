@@ -7,14 +7,19 @@ export async function loadSettings() {
   if (existsSync(".env")) {
     process.loadEnvFile(".env");
   }
-  const { RPC_URL = "http://127.0.0.1:8545", ESCROW_ADDRESS } = process.env;
+  const { RPC_URL = "http://127.0.0.1:8545", ESCROW_ADDRESS, CONFIRMATIONS } = process.env;
   if (!ESCROW_ADDRESS) {
     throw new Error("ESCROW_ADDRESS is not set. See .env.example.");
   }
 
+  if (CONFIRMATIONS && !/^\d+$/.test(CONFIRMATIONS)) {
+    throw new Error("CONFIRMATIONS must be a whole number.");
+  }
+
+  const confirmations = BigInt(CONFIRMATIONS || 0);
   const escrow = getAddress(ESCROW_ADDRESS);
   const publicClient = createPublicClient({ transport: http(RPC_URL) });
   const walletClient = createWalletClient({ transport: http(RPC_URL) });
   const contacts = new ContactBook("data/contacts.json", await publicClient.getChainId(), escrow);
-  return { escrow, publicClient, walletClient, contacts };
+  return { escrow, publicClient, walletClient, contacts, confirmations };
 }

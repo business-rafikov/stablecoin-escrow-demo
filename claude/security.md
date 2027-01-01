@@ -35,7 +35,7 @@
 - **Shared code (10):** invoice numbers, contacts, private files, order creation, a changing order number, and the match between tools and contract.
 - **Notifications (14):** email through a simulated mail server, messages, reminders, freezes, retries, restarts, number of network requests, missing contacts and a restarted blockchain.
 - **Code rules (3):** brackets and which folders may use each other.
-- **Software Bill of Materials (5):** versions, licence texts and approved licences.
+- **Software Bill of Materials (5):** versions, approved licences and the OpenZeppelin licence text.
 
 To test the tests, 12 protections were removed or shifted one at a time. The contract tests detected all 12.
 

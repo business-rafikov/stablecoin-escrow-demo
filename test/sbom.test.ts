@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { indirectTable, readComponents } from "../local/libs/sbom.ts";
 
@@ -37,23 +37,9 @@ describe("software bill of materials", () => {
     assert.ok(document.endsWith(`## Indirect components\n${indirectTable(components)}`));
   });
 
-  it("has the original licence text of every direct component", () => {
-    const linked = [...document.matchAll(/\(\.\.\/legal\/([\w-]+\.txt)\)/g)].map(
-      ([, file]) => file,
-    );
-    assert.deepEqual([...new Set(linked)].sort(), readdirSync("legal").sort());
-    for (const { name } of direct) {
-      const file = /\(\.\.\/(legal\/[\w-]+\.txt)\)/.exec(rowOf(name)[5]!)?.[1];
-      assert.ok(file, `${name} has no licence text`);
-      const original = `node_modules/${name}/LICENSE`;
-      // OpenZeppelin's package has no licence file, so its text comes from the official repository.
-      if (existsSync(original)) {
-        assert.equal(readFileSync(file, "utf8"), readFileSync(original, "utf8"), name);
-      } else {
-        assert.equal(name, "@openzeppelin/contracts");
-        assert.match(readFileSync(file, "utf8"), /MIT License[^]*Zeppelin Group Ltd/);
-      }
-    }
+  it("keeps the licence text of OpenZeppelin, whose code becomes part of the contract", () => {
+    const text = readFileSync("legal/openzeppelin-contracts.txt", "utf8");
+    assert.match(text, /MIT License[^]*Zeppelin Group Ltd[^]*Permission is hereby granted/);
   });
 
   it("keeps licence texts out of the documentation", () => {

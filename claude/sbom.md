@@ -9,37 +9,37 @@ Every third-party component of this project, with its exact version and licence.
 | Product | stablecoin-escrow-demo 0.1.0 |
 | Product licence | Proprietary, see [LICENSE](../LICENSE) and [legal notes](legal-notes.md) |
 | Source of versions | `package-lock.json` |
-| Licence texts | [`legal`](../legal) folder |
+| Required licence text | [OpenZeppelin Contracts](../legal/openzeppelin-contracts.txt) |
 
 ## Direct components
 
-| Component | Version | Supplier | Licence | Licence text | Used for |
-|---|---|---|---|---|---|
-| @openzeppelin/contracts | 5.6.1 | Zeppelin Group Ltd | MIT | [openzeppelin-contracts.txt](../legal/openzeppelin-contracts.txt) | **Part of the contract on the blockchain** |
-| viem | 2.58.19 | weth, LLC | MIT | [viem.txt](../legal/viem.txt) | Local code: talks to the blockchain |
-| nodemailer | 11.4.1 | Andris Reinman | MIT-0 | [nodemailer.txt](../legal/nodemailer.txt) | Local code: sends emails |
-| hardhat | 3.25.0 | Nomic Foundation | MIT | [hardhat.txt](../legal/hardhat.txt) | Build, tests, local blockchain |
-| @nomicfoundation/hardhat-network-helpers | 3.0.12 | Nomic Foundation | MIT | [hardhat-network-helpers.txt](../legal/hardhat-network-helpers.txt) | Build and tests |
-| @nomicfoundation/hardhat-node-test-runner | 3.1.3 | Nomic Foundation | MIT | [hardhat-node-test-runner.txt](../legal/hardhat-node-test-runner.txt) | Build and tests |
-| @nomicfoundation/hardhat-viem | 3.1.1 | Nomic Foundation | MIT | [hardhat-viem.txt](../legal/hardhat-viem.txt) | Build and tests |
-| @nomicfoundation/hardhat-viem-assertions | 3.1.6 | Nomic Foundation | MIT | [hardhat-viem-assertions.txt](../legal/hardhat-viem-assertions.txt) | Build and tests |
-| solc | 0.8.39 | Ethereum Foundation and contributors | MIT | [solc.txt](../legal/solc.txt) | Build: wrapper around the Solidity compiler |
-| typescript | 7.1.2 | Microsoft | Apache-2.0 | [typescript.txt](../legal/typescript.txt) | Build: checks types |
-| @types/node | 22.20.8 | Microsoft and contributors | MIT | [types-node.txt](../legal/types-node.txt) | Build: type descriptions |
-| @types/nodemailer | 8.0.2 | Microsoft and contributors | MIT | [types-nodemailer.txt](../legal/types-nodemailer.txt) | Build: type descriptions |
-| acorn | 8.19.2 | acorn contributors | MIT | [acorn.txt](../legal/acorn.txt) | Tests: checks the brackets rule |
+| Component | Version | Supplier | Licence | Used for |
+|---|---|---|---|---|
+| @openzeppelin/contracts | 5.6.1 | Zeppelin Group Ltd | MIT | **Part of the contract on the blockchain** |
+| viem | 2.58.19 | weth, LLC | MIT | Local code: talks to the blockchain |
+| nodemailer | 11.4.1 | Andris Reinman | MIT-0 | Local code: sends emails |
+| hardhat | 3.25.0 | Nomic Foundation | MIT | Build, tests, local blockchain |
+| @nomicfoundation/hardhat-network-helpers | 3.0.12 | Nomic Foundation | MIT | Build and tests |
+| @nomicfoundation/hardhat-node-test-runner | 3.1.3 | Nomic Foundation | MIT | Build and tests |
+| @nomicfoundation/hardhat-viem | 3.1.1 | Nomic Foundation | MIT | Build and tests |
+| @nomicfoundation/hardhat-viem-assertions | 3.1.6 | Nomic Foundation | MIT | Build and tests |
+| solc | 0.8.39 | Ethereum Foundation and contributors | MIT | Build: wrapper around the Solidity compiler |
+| typescript | 7.1.2 | Microsoft | Apache-2.0 | Build: checks types |
+| @types/node | 22.20.8 | Microsoft and contributors | MIT | Build: type descriptions |
+| @types/nodemailer | 8.0.2 | Microsoft and contributors | MIT | Build: type descriptions |
+| acorn | 8.19.2 | acorn contributors | MIT | Tests: checks the brackets rule |
 
 The `solc` package contains the Solidity compiler itself, which has a different licence:
 
-| Component | Version | Supplier | Licence | Licence text | Used for |
-|---|---|---|---|---|---|
-| Solidity compiler | 0.8.39 | Ethereum Foundation and contributors | GPL-3.0 | [solidity-compiler.txt](../legal/solidity-compiler.txt) | Build: compiles the contract |
+| Component | Version | Supplier | Licence | Used for |
+|---|---|---|---|---|
+| Solidity compiler | 0.8.39 | Ethereum Foundation and contributors | GPL-3.0 | Build: compiles the contract |
 
 The GPL generally doesn't extend to the contracts a compiler produces, and the compiler is not distributed with this project.
 
 ## Used outside this repository
 
-These are not installed by or copied into the project, so their licence texts are not kept here.
+These are not installed by or copied into the project.
 
 | Component | Version | Licence | Used for |
 |---|---|---|---|
@@ -49,24 +49,24 @@ These are not installed by or copied into the project, so their licence texts ar
 
 ## What the licences require
 
-| Licence | Main duty |
+| Licence | Main duty when passing on a copy |
 |---|---|
-| MIT, ISC | Keep the copyright and licence text with every copy of the software |
+| MIT, ISC | Include the copyright and licence text |
 | MIT-0 | None |
-| Apache-2.0 | Keep the licence and the supplier's notice ([typescript-notice.txt](../legal/typescript-notice.txt)), and mark changed files |
-| GPL-3.0 | Applies when the compiler itself is passed on, which this project doesn't do |
+| Apache-2.0 | Include the licence and the supplier's notice, and mark changed files |
+| GPL-3.0 | Include the licence and offer the source code |
 
-- **The `legal` folder** holds the suppliers' original texts for all direct components. Keep it with every copy of this project.
-- **For the contract on a blockchain,** publish `legal/openzeppelin-contracts.txt` together with the readable code.
-- **Indirect components** carry their own licence texts in `node_modules` after installation. The project doesn't pass them on. If it ever does, for example as an installer, their texts must be included too.
+- **OpenZeppelin Contracts** becomes part of our contract, so its original text is kept in [`legal/openzeppelin-contracts.txt`](../legal/openzeppelin-contracts.txt). Publish it together with the contract's readable code.
+- **All other components** are downloaded from their suppliers by `npm ci` and not passed on with this project, so their texts are not kept here.
+- **If the project is ever distributed with libraries inside,** such as an installer, a Docker image or a website, add the licence texts of everything included, also of indirect components.
 
 ## Keeping this up to date
 
 After changing a library:
 
-1. Update the table of direct components and the file in `legal`.
+1. Update the table of direct components. For OpenZeppelin, also compare the text in `legal` with the one in its official repository.
 2. Run `npm run sbom` to renew the list below.
-3. Run `npm test`. It fails if a component or licence text is missing or outdated, or if a licence isn't on the approved list.
+3. Run `npm test`. It fails if a component is missing or outdated, if the OpenZeppelin text is missing, or if a licence isn't on the approved list.
 
 ## Indirect components
 

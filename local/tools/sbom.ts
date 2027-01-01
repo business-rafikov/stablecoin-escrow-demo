@@ -2,7 +2,7 @@
  * Updates the list of indirect components in the Software Bill of Materials, claude/sbom.md.
  *
  * Takes the exact versions and licences from package-lock.json. Run it after any change of a
- * library. The table of direct components and the files in the legal folder are maintained by hand.
+ * library. The table of direct components and the legal folder are maintained by hand.
  * test/sbom.test.ts reports anything that is missing or outdated.
  *
  * Usage: npm run sbom

@@ -131,4 +131,4 @@ The demo plays four orders on a temporary blockchain inside your computer: an ap
 
 ## Licence
 
-Proprietary, all rights reserved. The code may be read and run for review only. See [LICENSE](LICENSE). The licences of third-party components are in the [`legal`](legal) folder.
+Proprietary, all rights reserved. The code may be read and run for review only. See [LICENSE](LICENSE). The contract includes code from OpenZeppelin under [its own licence](legal/openzeppelin-contracts.txt).

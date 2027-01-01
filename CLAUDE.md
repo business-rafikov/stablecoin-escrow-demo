@@ -35,7 +35,7 @@ Demo project: a smart contract that holds a buyer's stablecoins and pays the sup
 - Everything that runs on the local computer is in `local`. Keep the folder rules inside it: `server` and `tools` may use `libs`, but never each other. `libs` uses neither. Only `demo` and `test` may use everything. Code used only by the notifier stays in `server`.
 - Every file in `local` starts with a header comment that explains what it is for. If the file is started by a command, the comment also says how to run it and what it needs.
 - Format code for reading: lines of at most 100 characters where possible, and long lists of fields or parameters with one item per line.
-- Use only libraries whose licences allow commercial use, list them in `claude/sbom.md`, and keep their original licence texts in the root `legal` folder, never in documentation. Run `npm run sbom` after changing a library.
+- Use only libraries whose licences allow commercial use, and list them in `claude/sbom.md`. Keep the original licence text in the root `legal` folder, never in documentation, for libraries that become part of the contract or are passed on with the project. Today that is only OpenZeppelin. Run `npm run sbom` after changing a library.
 - Check that `LICENSE` still suits code executed on a blockchain when the project's purpose changes. It was reviewed for demo use and left unchanged.
 - Keep `README.md` written for business readers.
 - Put all other documentation in the `claude` folder, and record every detail agreed in communication in `claude/decisions.md`.
@@ -63,5 +63,5 @@ Other commands are in `claude/operations.md`.
 | `local/demo/` | Four example orders, fully simulated |
 | `local/libs/` | Code shared by the other `local` folders, never started directly |
 | `test/` | Tests, arranged like `contracts` and `local` |
-| `legal/` | Original licence texts of third-party components |
+| `legal/` | Original licence text of OpenZeppelin, the only one required |
 | `claude/` | Decisions, sequence of operations, how it works, specification, invoice numbers, notifications, operations, security, legal notes, Software Bill of Materials |

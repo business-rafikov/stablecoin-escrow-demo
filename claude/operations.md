@@ -65,4 +65,13 @@ The compiler comes from the npm package `solc`, fixed to the same version.
 
 ## Testing on GitHub
 
-Not set up. It needs the project owner's approval first.
+`.github/workflows/test.yml` runs on every commit to `main`, and by hand from the repository's **Actions** tab.
+
+| Job | Checks |
+|---|---|
+| Build, tests and demo | Clean installation, build, types, all tests and the demo |
+| Known library vulnerabilities | `npm audit`, for serious problems. It can fail without any change here, when a problem in a library becomes known |
+
+- It uses no secrets, sends no emails and launches nothing on a public network.
+- A failure doesn't block the commit, because it is already on `main`. Fix it with the next commit.
+- The brackets and folder rules are ordinary tests in `test/rules.test.ts`, so `npm test` checks them locally too.

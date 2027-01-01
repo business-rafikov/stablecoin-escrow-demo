@@ -25,7 +25,7 @@ Agreed with the project owner on 1 January 2027.
 | Folders | `local` contains `server`, `tools`, `demo` and `libs`, which replace `scripts` and `src` | Shows that everything except the contract runs on the local computer. `server` is only a demo of the notifications, named for clarity |
 | Contacts API and website | Not built. Everything runs on one computer | Needed only for real use |
 | Git | All work is committed directly to `main` | Requested by the owner |
-| Testing on GitHub | **Not set up. Needs the owner's approval first** | Requested by the owner |
+| Testing on GitHub | Approved and set up: build, all tests, demo and a vulnerability check on every commit to `main` | Confirms that the stored version works on a clean computer. A failure warns but doesn't block, because commits go straight to `main` |
 
 ## Limits added during implementation
 

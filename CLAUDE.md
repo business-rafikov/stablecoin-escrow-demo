@@ -29,9 +29,9 @@ Demo project: a smart contract that holds a buyer's stablecoins and pays the sup
 
 - Propose a plan and wait for explicit approval before starting new work.
 - Commit directly to `main`. No separate branches or pull requests.
-- **Ask for approval before setting up or running any testing on GitHub.** Not set up yet.
+- GitHub tests every commit to `main` (`.github/workflows/test.yml`). **Ask for approval before extending what runs on GitHub.**
 - Write all code yourself. Do not copy anybody's code.
-- **Code MUST use brackets `{ }` around the body of every control statement**, in Solidity and TypeScript: `if`, `else`, `for`, `while` and `do`. This also applies to one-line bodies and to tests. The body goes on its own line. `else if` may follow `else` directly.
+- **Code MUST use brackets `{ }` around the body of every control statement**, in Solidity and TypeScript: `if`, `else`, `for`, `while` and `do`. This also applies to one-line bodies and to tests. The body goes on its own line. `else if` may follow `else` directly. `test/rules.test.ts` checks this and the folder rules below.
 - Everything that runs on the local computer is in `local`. Keep the folder rules inside it: `server` and `tools` may use `libs`, but never each other. `libs` uses neither. Only `demo` and `test` may use everything. Code used only by the notifier stays in `server`.
 - Every file in `local` starts with a header comment that explains what it is for. If the file is started by a command, the comment also says how to run it and what it needs.
 - Format code for reading: lines of at most 100 characters where possible, and long lists of fields or parameters with one item per line.

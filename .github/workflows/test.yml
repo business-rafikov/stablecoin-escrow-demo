@@ -1,0 +1,52 @@
+# Checks every commit to main on a clean computer. Uses no secrets, sends no emails and launches
+# nothing on a public network. Approved by the project owner.
+name: Test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build, tests and demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Actions are fixed to exact commits, so that nobody can change them unnoticed.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install exact library versions
+        run: npm ci
+      - name: Build and check types
+        run: npm run typecheck
+      - name: Run all tests, including the brackets and folder rules
+        run: npm test
+      - name: Play the demo
+        run: npm run demo
+
+  # Separate, because a newly reported problem in a library can appear without any change here.
+  vulnerabilities:
+    name: Known library vulnerabilities
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm audit --audit-level=high

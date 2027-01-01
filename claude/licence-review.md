@@ -32,6 +32,8 @@ All of it allows commercial use.
 | Nodemailer | MIT-0 | Sending email |
 | Hardhat 3 and its plugins | MIT | Building and testing |
 | TypeScript | Apache-2.0 | Checking code |
+| acorn | MIT | Checking the brackets rule |
+| GitHub's `checkout` and `setup-node` actions | MIT | Testing on GitHub |
 | Solidity compiler | GPL-3.0, in an MIT package | Building only |
 
 The compiler's GPL generally doesn't extend to the contracts it compiles, and the compiler is not distributed with this project. All indirect dependencies declare MIT, MIT-0, ISC or Apache-2.0.

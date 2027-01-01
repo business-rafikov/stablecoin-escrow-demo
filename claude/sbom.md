@@ -7,7 +7,7 @@ Every third-party component of this project, with its exact version and licence.
 | Field | Value |
 |---|---|
 | Product | stablecoin-escrow-demo 0.1.0 |
-| Product licence | Proprietary, see [LICENSE](../LICENSE) |
+| Product licence | Proprietary, see [LICENSE](../LICENSE) and [legal notes](legal-notes.md) |
 | Source of versions | `package-lock.json` |
 | Licence texts | [`legal`](../legal) folder |
 
@@ -59,23 +59,6 @@ These are not installed by or copied into the project, so their licence texts ar
 - **The `legal` folder** holds the suppliers' original texts for all direct components. Keep it with every copy of this project.
 - **For the contract on a blockchain,** publish `legal/openzeppelin-contracts.txt` together with the readable code.
 - **Indirect components** carry their own licence texts in `node_modules` after installation. The project doesn't pass them on. If it ever does, for example as an installer, their texts must be included too.
-
-The escrow, local code and tests were written for this project and not copied from others.
-
-## This project's own licence
-
-Reviewed on the basis that this is a demo. **`LICENSE` is suitable and left unchanged.**
-
-- It lets reviewers build and run the demo on their own devices, and its section 5 leaves third-party licences intact.
-- The owner can deploy their own code without needing a licence.
-- It lists things this project doesn't contain, such as a dataset and translations. That is harmless.
-- Contract files carry the marker `UNLICENSED`, the usual Solidity label for "no licence granted".
-
-Before outside parties use the contract with real money, a lawyer should revise the licence:
-
-- It allows review only. Buyers, suppliers and arbiters would have no clear right to use the contract.
-- Network computers must copy and run a contract, and copies on a blockchain can't be deleted.
-- It doesn't mention publishing the source for verification on a block explorer.
 
 ## Keeping this up to date
 

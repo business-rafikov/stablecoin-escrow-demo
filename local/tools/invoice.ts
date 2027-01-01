@@ -2,8 +2,8 @@
  * Creates and checks invoice numbers. Works offline, without a blockchain.
  *
  * - generate: the supplier creates a readable number with a long random part.
- * - check: shows a number's standard form and fingerprint, and the hash of the invoice document if a
- *   file is given. The buyer compares both codes with those in the delivery email.
+ * - check: shows a number's standard form and fingerprint, and the hash of the invoice document if
+ *   a file is given. The buyer compares both codes with those in the delivery email.
  *
  * Usage: npm run invoice -- generate PREFIX [YEAR]
  *        npm run invoice -- check NUMBER [INVOICE_FILE]

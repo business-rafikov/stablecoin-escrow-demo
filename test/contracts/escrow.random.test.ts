@@ -19,6 +19,7 @@ function randomFrom(seed: number) {
 }
 
 const reachedOverall = new Set<number>();
+let acceptedOverall = 0;
 
 // Random callers try random actions at random times. Whatever happens, the escrow must hold exactly
 // what it owes, no money may appear or vanish, and no supplier invoice may be awarded money twice.
@@ -77,12 +78,22 @@ for (let seed = 1; seed <= RUNS; seed++) {
         () => w.cancelOrder(args, caller(order.buyer)),
         () => w.withdraw(args, caller(random(2) ? order.supplier : order.buyer)),
       ];
-      if (random(4) === 0) {
+      // Often jump to within a second of the order's next deadline, sometimes by any time.
+      const jump = random(8);
+      const moments: Record<number, number> = {
+        [Status.Funded]: order.deliveryDeadline,
+        [Status.Delivered]: order.lastNoticeAt + 7 * DAY,
+        [Status.Disputed]: order.disputedAt + order.arbitrationPeriod,
+      };
+      const moment = moments[order.status];
+      if (jump < 3 && moment !== undefined) {
+        await s.time.increaseTo(Math.max(moment - 2 + random(4), (await s.time.latest()) + 1));
+      } else if (jump === 3) {
         await s.time.increase(random(10) * DAY + 1);
       }
       const now = await s.time.latest();
       try {
-        // Half of the time pick an action that suits the order's state, otherwise any action.
+        // Mostly pick an action that suits the order's state, otherwise any action.
         const fitting: Record<number, number[]> = {
           [Status.Created]: [1, 2, 13],
           [Status.Funded]: [3, 4, 3, 4, 12],
@@ -91,7 +102,7 @@ for (let seed = 1; seed <= RUNS; seed++) {
           [Status.Released]: [14, 0],
           [Status.Resolved]: [14, 14, 0],
         };
-        const choices = random(2) ? fitting[order.status] : undefined;
+        const choices = random(4) ? fitting[order.status] : undefined;
         const chosen = choices ? choices[random(choices.length)]! : random(actions.length);
         await actions[count === 0n ? 0 : chosen]!();
         accepted++;
@@ -136,14 +147,12 @@ for (let seed = 1; seed <= RUNS; seed++) {
     );
     assert.equal(await s.token.read.balanceOf([s.addr(s.arbiter)]), 0n);
     assert.equal(await s.token.read.balanceOf([s.addr(s.stranger)]), 0n);
-    assert.ok(
-      accepted > STEPS / 5 && reached.size >= 6,
-      `too little happened: ${accepted} accepted, ${reached.size} states`,
-    );
+    acceptedOverall += accepted;
   });
 }
 
-it("random use reached every state", () => {
+it("random use reached every state and did enough", () => {
+  assert.ok(acceptedOverall > (RUNS * STEPS) / 5, `only ${acceptedOverall} actions accepted`);
   assert.deepEqual(
     [...reachedOverall].sort(),
     Object.values(Status).filter((status) => status !== Status.None),

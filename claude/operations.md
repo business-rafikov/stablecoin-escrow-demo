@@ -30,7 +30,7 @@ npm ci
 3. Copy `.env.example` to `.env`, and enter the printed `ESCROW_ADDRESS` and `START_BLOCK`.
 4. Run `npm run order -- order.example.json`, then `npm run notifier`.
 
-After restarting the local blockchain, delete the `data` folder. It describes the previous chain.
+After restarting the local blockchain, delete the `data` folder, which describes the previous chain, and continue from step 2. The tools warn you if the contract is missing or the saved progress is ahead of the blockchain.
 
 The order tool and notifier use wallets managed by the connected node, as the local chain offers. They never ask for a private key. A public network would need a wallet connection, which is not built.
 

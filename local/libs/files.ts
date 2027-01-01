@@ -5,7 +5,7 @@
  * and are replaced in one step so that a crash cannot damage them.
  */
 
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 export function readJson<T>(path: string, fallback: T): T {
@@ -15,6 +15,9 @@ export function readJson<T>(path: string, fallback: T): T {
 /** Replaces the whole file in one step, readable by its owner only. */
 export function writeJson(path: string, value: unknown): void {
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(`${path}.tmp`, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
+  // A temporary file left by a crash keeps its old permissions, so they are set before writing.
+  writeFileSync(`${path}.tmp`, "", { mode: 0o600 });
+  chmodSync(`${path}.tmp`, 0o600);
+  writeFileSync(`${path}.tmp`, `${JSON.stringify(value, null, 2)}\n`);
   renameSync(`${path}.tmp`, path);
 }

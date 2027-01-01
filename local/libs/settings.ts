@@ -18,7 +18,7 @@ export async function loadSettings() {
     throw new Error("ESCROW_ADDRESS is not set. See .env.example.");
   }
 
-  for (const name of ["CONFIRMATIONS", "POLL_SECONDS"]) {
+  for (const name of ["CONFIRMATIONS", "POLL_SECONDS", "START_BLOCK"]) {
     if (process.env[name] && !/^\d+$/.test(process.env[name])) {
       throw new Error(`${name} must be a whole number.`);
     }
@@ -27,6 +27,12 @@ export async function loadSettings() {
   const confirmations = BigInt(CONFIRMATIONS || 0);
   const escrow = getAddress(ESCROW_ADDRESS);
   const publicClient = createPublicClient({ transport: http(RPC_URL) });
+  if (!(await publicClient.getCode({ address: escrow }))) {
+    throw new Error(
+      `There is no contract at ${escrow}. After restarting the local blockchain, delete the data ` +
+        'folder and run "npm run deploy:local" again.',
+    );
+  }
   const walletClient = createWalletClient({ transport: http(RPC_URL) });
   const contacts = new ContactBook("data/contacts.json", await publicClient.getChainId(), escrow);
   return { escrow, publicClient, walletClient, contacts, confirmations };

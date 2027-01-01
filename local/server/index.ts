@@ -1,6 +1,6 @@
 /**
- * Demonstrates the notifications. It runs locally, like the rest of the project. The folder is called
- * "server" because a real service would run this part permanently on a server.
+ * Demonstrates the notifications. It runs locally, like the rest of the project. The folder is
+ * called "server" because a real service would run this part permanently on a server.
  *
  * Checks the escrow contract and its coin every minute, and emails the buyer, supplier and arbiter
  * about deposits, deliveries, reminders, disputes and coin freezes.
@@ -16,9 +16,9 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { getAddress } from "viem";
 import { escrowAbi } from "../libs/abi.ts";
+import { loadSettings } from "../libs/settings.ts";
 import { mailerFromEnv } from "./mailer.ts";
 import { Notifier } from "./notifier.ts";
-import { loadSettings } from "../libs/settings.ts";
 
 const { escrow, publicClient, walletClient, contacts, confirmations } = await loadSettings();
 const { START_BLOCK, REMINDER_ACCOUNT, POLL_SECONDS } = process.env;
@@ -41,7 +41,10 @@ const notifier = new Notifier({
           account: getAddress(REMINDER_ACCOUNT),
           chain: null,
         });
-        await publicClient.waitForTransactionReceipt({ hash });
+        const { status } = await publicClient.waitForTransactionReceipt({ hash });
+        if (status !== "success") {
+          throw new Error(`The network rejected transaction ${hash}.`);
+        }
       }
     : undefined,
 });

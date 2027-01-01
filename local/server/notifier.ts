@@ -137,7 +137,14 @@ export class Notifier {
   async #readEvents(): Promise<void> {
     const { client, escrow, confirmations = 0n } = this.#options;
     const coin = await this.#loadCoin();
-    const last = (await client.getBlockNumber({ cacheTime: 0 })) - confirmations;
+    const latest = await client.getBlockNumber({ cacheTime: 0 });
+    const last = latest - confirmations;
+    if (BigInt(this.#state.nextBlock) > latest + 1n) {
+      this.#log(
+        `The saved progress is ahead of the blockchain, which ends at block ${latest}. ` +
+          "If the local blockchain was restarted, delete the data folder.",
+      );
+    }
 
     for (
       let from = BigInt(this.#state.nextBlock);

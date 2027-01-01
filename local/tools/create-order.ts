@@ -21,6 +21,14 @@ if (!path) {
   throw new Error("Usage: npm run order -- ORDER_FILE (see order.example.json)");
 }
 const input = JSON.parse(readFileSync(path, "utf8"));
+for (const field of ["deliveryDays", "arbitrationDays"]) {
+  if (!Number.isInteger(input[field]) || input[field] < 1) {
+    throw new Error(`${field} must be a whole number of days.`);
+  }
+}
+if (typeof input.amount !== "string" || !/^\d+(\.\d+)?$/.test(input.amount)) {
+  throw new Error('amount must be written in quotes, such as "1250.00".');
+}
 
 const { escrow, publicClient, walletClient, contacts, confirmations } = await loadSettings();
 const token = await publicClient.readContract({
@@ -33,6 +41,9 @@ const decimals = await publicClient.readContract({
   abi: erc20Abi,
   functionName: "decimals",
 });
+if ((input.amount.split(".")[1] ?? "").length > decimals) {
+  throw new Error(`amount has more than the coin's ${decimals} decimal places.`);
+}
 const { timestamp } = await publicClient.getBlock();
 
 if (confirmations > 0n) {

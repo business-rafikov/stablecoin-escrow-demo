@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
@@ -264,4 +264,15 @@ it("treats an order as open until both sides have their money", async () => {
   await s.escrow.write.refund([refunded.id]);
   await s.token.write.setFrozen([s.addr(s.buyer), true]);
   assert.deepEqual(await round(), []);
+});
+
+it("warns when the saved progress belongs to a longer blockchain", async () => {
+  const { logs, statePath, open, round } = await start();
+  writeFileSync(statePath, JSON.stringify({ nextBlock: "5000", openOrders: {}, pending: [] }));
+  assert.deepEqual(await round(open()), []);
+  assert.match(logs.join("\n"), /ahead of the blockchain.*was restarted, delete/);
+  const fresh = await start();
+  await fresh.round();
+  await fresh.round();
+  assert.deepEqual(fresh.logs, []);
 });

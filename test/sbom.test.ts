@@ -55,4 +55,14 @@ describe("software bill of materials", () => {
       }
     }
   });
+
+  it("keeps licence texts out of the documentation", () => {
+    for (const file of [
+      "README.md",
+      "CLAUDE.md",
+      ...readdirSync("claude").map((f) => `claude/${f}`),
+    ]) {
+      assert.doesNotMatch(readFileSync(file, "utf8"), /permission is hereby granted/i, file);
+    }
+  });
 });

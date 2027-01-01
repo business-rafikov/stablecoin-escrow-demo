@@ -89,6 +89,17 @@ The buyer confirms two requests in their wallet: first a permission for the cont
 - **The coin's issuer can freeze money.** The escrow can't prevent this, and its deadlines keep running.
 - **The duplicate check has limits.** It compares invoice numbers for one supplier wallet in one escrow contract. It can't notice the same goods billed under a new number. Use the long, randomised numbers the invoice tool creates, such as `ACME-2027-7K9M-X2QT-4HWD-R8VB`.
 
+## Before real use
+
+This demo is not ready for real money. At least these steps would come first:
+
+- an independent security audit of the contract
+- legal advice: offering escrow to others may need a financial licence and customer checks, and the software licence allows review only
+- a written agreement between buyer, supplier and arbiter
+- a website connected to the users' wallets
+
+See the [legal notes](claude/legal-notes.md) and [security notes](claude/security.md).
+
 ## See it run
 
 With [Node.js](https://nodejs.org) 22.18 or newer, from a copy of this project:
@@ -115,6 +126,7 @@ The demo plays four orders on a temporary blockchain inside your computer: an ap
 | [Notifications and privacy](claude/notifications.md) | Email setup, and why emails stay off the blockchain |
 | [Operating guide](claude/operations.md) | Commands for running, testing and deploying |
 | [Security notes](claude/security.md) | Protections, known limits and test coverage |
+| [Legal notes](claude/legal-notes.md) | What a lawyer should check before real use |
 | [Software Bill of Materials](claude/sbom.md) | All third-party components, versions and licences |
 
 ## Licence

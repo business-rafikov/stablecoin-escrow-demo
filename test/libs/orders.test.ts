@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, statSync } from "node:fs";
+import { mkdtempSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { TransactionReceiptNotFoundError } from "viem";
 import { ContactBook, requireContacts } from "../../local/libs/contacts.ts";
+import { writeJson } from "../../local/libs/files.ts";
 import { createOrder } from "../../local/libs/orders.ts";
 import { AMOUNT, ARBITRATION, DAY, setup } from "../helpers.ts";
 
@@ -25,6 +26,13 @@ describe("contacts and order creation", () => {
     ]) {
       assert.throws(() => requireContacts(bad), /valid email address is required/);
     }
+  });
+
+  it("keeps files private even if a crash left a readable temporary file", () => {
+    const path = tempFile("contacts.json");
+    writeFileSync(`${path}.tmp`, "old", { mode: 0o644 });
+    writeJson(path, EMAILS);
+    assert.equal(statSync(path).mode & 0o777, 0o600);
   });
 
   it("creates no order without emails, and stores them privately otherwise", async () => {

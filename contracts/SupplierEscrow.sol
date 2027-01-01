@@ -8,7 +8,8 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 
 /// @title Escrow for supplier payments in one stablecoin
 /// @notice Holds a buyer's deposit until delivery is approved, reviewed, disputed or missed.
-/// @dev There is no owner, fee, pause or upgrade. Money can only reach an order's buyer or supplier.
+/// @dev There is no owner, fee, pause or upgrade.
+/// Money can only reach an order's buyer or supplier.
 contract SupplierEscrow is ReentrancyGuard {
     using SafeERC20 for IERC20;
 
@@ -58,7 +59,8 @@ contract SupplierEscrow is ReentrancyGuard {
     uint256 public orderCount;
 
     mapping(uint256 orderId => Order) private _orders;
-    mapping(address supplier => mapping(bytes32 invoiceKey => uint256 orderId)) private _invoiceOrder;
+    mapping(address supplier => mapping(bytes32 invoiceKey => uint256 orderId))
+        private _invoiceOrder;
 
     event OrderCreated(
         uint256 indexed orderId,
@@ -75,7 +77,12 @@ contract SupplierEscrow is ReentrancyGuard {
     event ReminderRecorded(uint256 indexed orderId, uint256 number);
     event PaymentReleased(uint256 indexed orderId, bool approvedByBuyer);
     event DisputeOpened(uint256 indexed orderId, uint256 arbitrationEndsAt);
-    event DisputeSettled(uint256 indexed orderId, uint256 supplierAmount, uint256 buyerAmount, bool byArbiter);
+    event DisputeSettled(
+        uint256 indexed orderId,
+        uint256 supplierAmount,
+        uint256 buyerAmount,
+        bool byArbiter
+    );
     event Withdrawn(uint256 indexed orderId, address indexed recipient, uint256 amount);
     event OrderRefunded(uint256 indexed orderId, uint256 amount);
 
@@ -112,18 +119,24 @@ contract SupplierEscrow is ReentrancyGuard {
         uint40 arbitrationPeriod
     ) external returns (uint256 orderId) {
         if (
-            supplier == address(0) || arbiter == address(0) || supplier == arbiter || supplier == msg.sender
-                || arbiter == msg.sender
+            supplier == address(0) || arbiter == address(0) || supplier == arbiter
+                || supplier == msg.sender || arbiter == msg.sender
         ) {
             revert InvalidParties();
         }
         if (amount == 0) {
             revert InvalidAmount();
         }
-        if (deliveryDeadline <= block.timestamp || deliveryDeadline > block.timestamp + MAX_DELIVERY_TIME) {
+        if (
+            deliveryDeadline <= block.timestamp
+                || deliveryDeadline > block.timestamp + MAX_DELIVERY_TIME
+        ) {
             revert InvalidDeliveryDeadline();
         }
-        if (arbitrationPeriod < MIN_ARBITRATION_PERIOD || arbitrationPeriod > MAX_ARBITRATION_PERIOD) {
+        if (
+            arbitrationPeriod < MIN_ARBITRATION_PERIOD
+                || arbitrationPeriod > MAX_ARBITRATION_PERIOD
+        ) {
             revert InvalidArbitrationPeriod();
         }
 
@@ -137,7 +150,15 @@ contract SupplierEscrow is ReentrancyGuard {
         order.arbitrationPeriod = arbitrationPeriod;
         order.status = Status.Created;
 
-        emit OrderCreated(orderId, msg.sender, supplier, arbiter, amount, deliveryDeadline, arbitrationPeriod);
+        emit OrderCreated(
+            orderId,
+            msg.sender,
+            supplier,
+            arbiter,
+            amount,
+            deliveryDeadline,
+            arbitrationPeriod
+        );
     }
 
     /// @notice Cancels an order that has no deposit yet.
@@ -148,7 +169,8 @@ contract SupplierEscrow is ReentrancyGuard {
         emit OrderCancelled(orderId);
     }
 
-    /// @notice Locks the buyer's deposit. The buyer must first allow this contract to take the amount.
+    /// @notice Locks the buyer's deposit.
+    /// The buyer must first allow this contract to take the amount.
     function fund(uint256 orderId) external nonReentrant {
         Order storage order = _inStatus(orderId, Status.Created);
         _onlyParty(order.buyer);
@@ -183,7 +205,7 @@ contract SupplierEscrow is ReentrancyGuard {
             revert InvalidInvoice();
         }
 
-        // Claimed here, by the supplier, so that nobody else can use up a supplier's invoice numbers.
+        // Claimed here, by the supplier, so that nobody else can use up their invoice numbers.
         uint256 existing = _invoiceOrder[msg.sender][invoiceKey];
         if (existing != 0) {
             revert DuplicateInvoice(existing);
@@ -227,7 +249,7 @@ contract SupplierEscrow is ReentrancyGuard {
         _release(orderId, order, false);
     }
 
-    /// @notice The buyer returns the deposit to themselves if nothing was delivered by the deadline.
+    /// @notice The buyer takes the deposit back if nothing was delivered by the deadline.
     function refund(uint256 orderId) external nonReentrant {
         Order storage order = _inStatus(orderId, Status.Funded);
         _onlyParty(order.buyer);
@@ -322,7 +344,10 @@ contract SupplierEscrow is ReentrancyGuard {
 
     // ---------------------------------------------------------------- Internal
 
-    function _inStatus(uint256 orderId, Status expected) private view returns (Order storage order) {
+    function _inStatus(
+        uint256 orderId,
+        Status expected
+    ) private view returns (Order storage order) {
         order = _orders[orderId];
         if (order.status != expected) {
             revert WrongStatus(order.status);
@@ -349,7 +374,12 @@ contract SupplierEscrow is ReentrancyGuard {
         emit PaymentReleased(orderId, approvedByBuyer);
     }
 
-    function _settleDispute(uint256 orderId, Order storage order, uint128 supplierAmount, bool byArbiter) private {
+    function _settleDispute(
+        uint256 orderId,
+        Order storage order,
+        uint128 supplierAmount,
+        bool byArbiter
+    ) private {
         uint128 buyerAmount = order.amount - supplierAmount;
         order.status = Status.Resolved;
         order.supplierDue = supplierAmount;

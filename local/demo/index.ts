@@ -4,7 +4,8 @@
  * 1. The buyer approves the delivery.
  * 2. A duplicate invoice is refused, and the buyer is refunded after the deadline.
  * 3. The buyer stays silent, gets two reminders, and the supplier is paid.
- * 4. The buyer disputes, the supplier's wallet is frozen for a while, and the arbiter splits the amount.
+ * 4. The buyer disputes, the supplier's wallet is frozen for a while, and the arbiter splits the
+ *    amount.
  *
  * Everything runs on a temporary blockchain inside this program, which disappears at the end.
  * No real money is used, and emails are only printed.

@@ -20,9 +20,9 @@ Agreed with the project owner on 1 January 2027.
 | Git | All work is committed directly to `main` | Requested by the owner |
 | Testing on GitHub | **Not set up. Needs the owner's approval first** | Requested by the owner |
 
-## Limits chosen during implementation
+## Limits added during implementation
 
-These were not discussed. They protect against typing errors, such as a deadline centuries away that would lock money for good.
+Proposed during implementation. The owner confirmed the two time limits on 1 January 2027. They protect against typing errors, such as a deadline decades away that would lock the money until then.
 
 - The delivery deadline is at most 365 days ahead.
 - The arbitration period is between 7 and 90 days.

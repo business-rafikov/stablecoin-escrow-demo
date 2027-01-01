@@ -1,3 +1,10 @@
+/**
+ * Sends emails through the configured provider.
+ *
+ * Works with any SMTP provider, using the five SMTP settings from .env. Without them, messages are
+ * printed on screen. The connection must be encrypted, except to a mailbox on this computer.
+ */
+
 import nodemailer from "nodemailer";
 
 export interface Email {

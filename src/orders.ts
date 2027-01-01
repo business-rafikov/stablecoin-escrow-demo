@@ -1,3 +1,11 @@
+/**
+ * Creates orders together with their contacts.
+ *
+ * Refuses to create an order until all three emails are known. It then waits until the network has
+ * confirmed the order number, because very recent blocks can be replaced, and stores the emails
+ * under that number.
+ */
+
 import { setTimeout as sleep } from "node:timers/promises";
 import {
   parseEventLogs,
@@ -25,7 +33,10 @@ export interface OrderRequest {
 }
 
 export interface WaitOptions {
-  /** Blocks to wait on top of the order's own before trusting its number. Use more than 0 on public networks. */
+  /**
+   * Blocks to wait on top of the order's own before trusting its number.
+   * Use more than 0 on public networks.
+   */
   confirmations?: bigint;
   timeoutMs?: number;
 }
@@ -55,8 +66,8 @@ async function waitForFinalReceipt(
     }
     if (Date.now() >= giveUpAt) {
       throw new Error(
-        `Transaction ${hash} is not confirmed yet, so no emails were stored. The order may still be created. ` +
-          "Check it before creating another one.",
+        `Transaction ${hash} is not confirmed yet, so no emails were stored. ` +
+          "The order may still be created. Check it before creating another one.",
       );
     }
     await sleep(client.pollingInterval);
@@ -90,7 +101,11 @@ export async function createOrder(
     chain: clients.walletClient.chain ?? null,
   });
   const receipt = await waitForFinalReceipt(clients.publicClient, hash, wait);
-  const [created] = parseEventLogs({ abi: escrowAbi, eventName: "OrderCreated", logs: receipt.logs });
+  const [created] = parseEventLogs({
+    abi: escrowAbi,
+    eventName: "OrderCreated",
+    logs: receipt.logs,
+  });
   if (receipt.status !== "success" || !created) {
     throw new Error(`Order creation failed: ${hash}`);
   }

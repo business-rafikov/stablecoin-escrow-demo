@@ -1,3 +1,11 @@
+/**
+ * Invoice numbers, their standard form and their fingerprints.
+ *
+ * The contract compares only fingerprints, so "acme-1" and "ACME-1" would look like different
+ * invoices. This file converts every number to one standard form first, and refuses short numbers
+ * that could be guessed from their public fingerprint.
+ */
+
 import { randomBytes } from "node:crypto";
 import { keccak256, stringToBytes, type Hex } from "viem";
 

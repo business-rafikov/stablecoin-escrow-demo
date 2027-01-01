@@ -1,3 +1,11 @@
+/**
+ * The private contact list.
+ *
+ * Checks that the buyer, supplier and arbiter all have a valid-looking email address, and keeps the
+ * addresses in a local file per order. They never go to the blockchain, where they would be public
+ * forever.
+ */
+
 import type { Address } from "viem";
 import { readJson, writeJson } from "./files.ts";
 

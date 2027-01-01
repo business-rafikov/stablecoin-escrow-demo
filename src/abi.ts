@@ -1,30 +1,168 @@
-import { parseAbi } from "viem";
+/**
+ * The interface between the tools and the blockchain.
+ *
+ * Describes the functions and events of the escrow contract that the tools use, the freeze events
+ * of common stablecoins, and the contract's states and reminder rules. The functions and events
+ * must match contracts/SupplierEscrow.sol. A test compares them.
+ */
 
-/** The parts of the contracts that the tools use. A test checks them against the compiled contract. */
-export const escrowAbi = parseAbi([
-  "struct Order { address buyer; uint40 deliveryDeadline; uint40 arbitrationPeriod; uint8 status; address supplier; uint40 lastNoticeAt; uint40 disputedAt; uint8 reminders; address arbiter; uint128 amount; uint128 supplierDue; uint128 buyerDue; bytes32 invoiceKey; bytes32 invoiceHash; }",
-  "function token() view returns (address)",
-  "function orderCount() view returns (uint256)",
-  "function getOrder(uint256 orderId) view returns (Order)",
-  "function createOrder(address supplier, address arbiter, uint128 amount, uint40 deliveryDeadline, uint40 arbitrationPeriod) returns (uint256 orderId)",
-  "function recordReminder(uint256 orderId)",
-  "event OrderCreated(uint256 indexed orderId, address indexed buyer, address indexed supplier, address arbiter, uint256 amount, uint256 deliveryDeadline, uint256 arbitrationPeriod)",
-  "event OrderFunded(uint256 indexed orderId, uint256 amount)",
-  "event DeliveryMarked(uint256 indexed orderId, bytes32 indexed invoiceKey, bytes32 invoiceHash)",
-  "event ReminderRecorded(uint256 indexed orderId, uint256 number)",
-  "event DisputeOpened(uint256 indexed orderId, uint256 arbitrationEndsAt)",
-  "event DisputeSettled(uint256 indexed orderId, uint256 supplierAmount, uint256 buyerAmount, bool byArbiter)",
-]);
+import type { Abi } from "viem";
+
+/** The parts of the escrow contract that the tools use. */
+export const escrowAbi = [
+  {
+    type: "function",
+    name: "token",
+    stateMutability: "view",
+    inputs: [],
+    outputs: [{ name: "", type: "address" }],
+  },
+  {
+    type: "function",
+    name: "orderCount",
+    stateMutability: "view",
+    inputs: [],
+    outputs: [{ name: "", type: "uint256" }],
+  },
+  {
+    type: "function",
+    name: "getOrder",
+    stateMutability: "view",
+    inputs: [{ name: "orderId", type: "uint256" }],
+    outputs: [
+      {
+        name: "",
+        type: "tuple",
+        components: [
+          { name: "buyer", type: "address" },
+          { name: "deliveryDeadline", type: "uint40" },
+          { name: "arbitrationPeriod", type: "uint40" },
+          { name: "status", type: "uint8" },
+          { name: "supplier", type: "address" },
+          { name: "lastNoticeAt", type: "uint40" },
+          { name: "disputedAt", type: "uint40" },
+          { name: "reminders", type: "uint8" },
+          { name: "arbiter", type: "address" },
+          { name: "amount", type: "uint128" },
+          { name: "supplierDue", type: "uint128" },
+          { name: "buyerDue", type: "uint128" },
+          { name: "invoiceKey", type: "bytes32" },
+          { name: "invoiceHash", type: "bytes32" },
+        ],
+      },
+    ],
+  },
+  {
+    type: "function",
+    name: "createOrder",
+    stateMutability: "nonpayable",
+    inputs: [
+      { name: "supplier", type: "address" },
+      { name: "arbiter", type: "address" },
+      { name: "amount", type: "uint128" },
+      { name: "deliveryDeadline", type: "uint40" },
+      { name: "arbitrationPeriod", type: "uint40" },
+    ],
+    outputs: [{ name: "orderId", type: "uint256" }],
+  },
+  {
+    type: "function",
+    name: "recordReminder",
+    stateMutability: "nonpayable",
+    inputs: [{ name: "orderId", type: "uint256" }],
+    outputs: [],
+  },
+  {
+    type: "event",
+    name: "OrderCreated",
+    inputs: [
+      { name: "orderId", type: "uint256", indexed: true },
+      { name: "buyer", type: "address", indexed: true },
+      { name: "supplier", type: "address", indexed: true },
+      { name: "arbiter", type: "address", indexed: false },
+      { name: "amount", type: "uint256", indexed: false },
+      { name: "deliveryDeadline", type: "uint256", indexed: false },
+      { name: "arbitrationPeriod", type: "uint256", indexed: false },
+    ],
+  },
+  {
+    type: "event",
+    name: "OrderFunded",
+    inputs: [
+      { name: "orderId", type: "uint256", indexed: true },
+      { name: "amount", type: "uint256", indexed: false },
+    ],
+  },
+  {
+    type: "event",
+    name: "DeliveryMarked",
+    inputs: [
+      { name: "orderId", type: "uint256", indexed: true },
+      { name: "invoiceKey", type: "bytes32", indexed: true },
+      { name: "invoiceHash", type: "bytes32", indexed: false },
+    ],
+  },
+  {
+    type: "event",
+    name: "ReminderRecorded",
+    inputs: [
+      { name: "orderId", type: "uint256", indexed: true },
+      { name: "number", type: "uint256", indexed: false },
+    ],
+  },
+  {
+    type: "event",
+    name: "DisputeOpened",
+    inputs: [
+      { name: "orderId", type: "uint256", indexed: true },
+      { name: "arbitrationEndsAt", type: "uint256", indexed: false },
+    ],
+  },
+  {
+    type: "event",
+    name: "DisputeSettled",
+    inputs: [
+      { name: "orderId", type: "uint256", indexed: true },
+      { name: "supplierAmount", type: "uint256", indexed: false },
+      { name: "buyerAmount", type: "uint256", indexed: false },
+      { name: "byArbiter", type: "bool", indexed: false },
+    ],
+  },
+] as const satisfies Abi;
 
 /** Freeze and pause events as published by USDC-style and USDT-style coins. */
-export const freezeAbi = parseAbi([
-  "event Blacklisted(address indexed account)",
-  "event UnBlacklisted(address indexed account)",
-  "event AddedBlackList(address account)",
-  "event RemovedBlackList(address account)",
-  "event Pause()",
-  "event Unpause()",
-]);
+export const freezeAbi = [
+  {
+    type: "event",
+    name: "Blacklisted",
+    inputs: [{ name: "account", type: "address", indexed: true }],
+  },
+  {
+    type: "event",
+    name: "UnBlacklisted",
+    inputs: [{ name: "account", type: "address", indexed: true }],
+  },
+  {
+    type: "event",
+    name: "AddedBlackList",
+    inputs: [{ name: "account", type: "address", indexed: false }],
+  },
+  {
+    type: "event",
+    name: "RemovedBlackList",
+    inputs: [{ name: "account", type: "address", indexed: false }],
+  },
+  {
+    type: "event",
+    name: "Pause",
+    inputs: [],
+  },
+  {
+    type: "event",
+    name: "Unpause",
+    inputs: [],
+  },
+] as const satisfies Abi;
 
 /** Same order as the contract's Status enum. */
 export const Status = {

@@ -32,7 +32,8 @@ Demo project: a smart contract that holds a buyer's stablecoins and pays the sup
 - **Ask for approval before setting up or running any testing on GitHub.** Not set up yet.
 - Write all code yourself. Do not copy anybody's code.
 - **Code MUST use brackets `{ }` around the body of every control statement**, in Solidity and TypeScript: `if`, `else`, `for`, `while` and `do`. This also applies to one-line bodies and to tests. The body goes on its own line. `else if` may follow `else` directly.
-- Every file in `scripts` starts with a header comment: what it is for, how to run it and what it needs.
+- Every file in `scripts` and `src` starts with a header comment that explains what it is for. In `scripts`, it also says how to run the file and what it needs.
+- Format code for reading: lines of at most 100 characters where possible, and long lists of fields or parameters with one item per line.
 - Use only libraries whose licences allow commercial use, and list them in `claude/licence-review.md`.
 - Check that `LICENSE` still suits code executed on a blockchain when the project's purpose changes. It was reviewed for demo use and left unchanged.
 - Keep `README.md` written for business readers.

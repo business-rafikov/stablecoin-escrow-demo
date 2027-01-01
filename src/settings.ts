@@ -1,3 +1,9 @@
+/**
+ * Settings shared by the order tool and the notifier.
+ *
+ * Reads .env, connects to the network and opens the contact list of the configured escrow contract.
+ */
+
 import { existsSync } from "node:fs";
 import { createPublicClient, createWalletClient, getAddress, http } from "viem";
 import { ContactBook } from "./contacts.ts";

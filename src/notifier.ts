@@ -1,3 +1,11 @@
+/**
+ * Turns blockchain events into emails for the buyer, supplier and arbiter.
+ *
+ * Each round records due reminders, reads new events from the escrow and its coin, and sends the
+ * waiting emails. Progress and unsent messages are saved, so nothing is lost when the program stops
+ * or the email provider fails. The program that runs these rounds is scripts/notifier.ts.
+ */
+
 import { erc20Abi, formatUnits, isAddressEqual, type Address, type PublicClient } from "viem";
 import { escrowAbi, freezeAbi, REMINDER_INTERVAL, REQUIRED_REMINDERS, Status } from "./abi.ts";
 import { ROLES, type ContactBook, type Role } from "./contacts.ts";
@@ -39,7 +47,8 @@ const BLOCKS_PER_REQUEST = 1000n;
 const formatTime = (seconds: bigint | number) =>
   `${new Date(Number(seconds) * 1000).toISOString().slice(0, 16).replace("T", " ")} UTC`;
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message.split("\n")[0]! : String(error));
+const errorText = (error: unknown) =>
+  error instanceof Error ? error.message.split("\n")[0]! : String(error);
 
 export class Notifier {
   readonly #options: NotifierOptions;
@@ -50,7 +59,10 @@ export class Notifier {
   constructor(options: NotifierOptions) {
     this.#options = options;
     this.#log = options.log ?? console.log;
-    this.#state = readJson(options.statePath, { nextBlock: String(options.startBlock ?? 0n), pending: [] });
+    this.#state = readJson(options.statePath, {
+      nextBlock: String(options.startBlock ?? 0n),
+      pending: [],
+    });
   }
 
   get pendingCount(): number {
@@ -91,14 +103,31 @@ export class Notifier {
     const coin = await this.#loadCoin();
     const last = (await client.getBlockNumber({ cacheTime: 0 })) - confirmations;
 
-    for (let from = BigInt(this.#state.nextBlock); from <= last; from = BigInt(this.#state.nextBlock)) {
+    for (
+      let from = BigInt(this.#state.nextBlock);
+      from <= last;
+      from = BigInt(this.#state.nextBlock)
+    ) {
       const to = from + BLOCKS_PER_REQUEST - 1n < last ? from + BLOCKS_PER_REQUEST - 1n : last;
       const range = { fromBlock: from, toBlock: to, strict: true } as const;
-      const escrowEvents = await client.getContractEvents({ address: escrow, abi: escrowAbi, ...range });
-      const coinEvents = await client.getContractEvents({ address: coin.address, abi: freezeAbi, ...range });
+      const escrowEvents = await client.getContractEvents({
+        address: escrow,
+        abi: escrowAbi,
+        ...range,
+      });
+      const coinEvents = await client.getContractEvents({
+        address: coin.address,
+        abi: freezeAbi,
+        ...range,
+      });
 
       const messages: PendingMessage[] = [];
-      const add = (log: { transactionHash: string; logIndex: number }, orderId: bigint, subject: string, text: string) => {
+      const add = (
+        log: { transactionHash: string; logIndex: number },
+        orderId: bigint,
+        subject: string,
+        text: string,
+      ) => {
         for (const role of ROLES) {
           messages.push({
             id: `${log.transactionHash}:${log.logIndex}:${orderId}:${role}`,
@@ -117,7 +146,8 @@ export class Notifier {
         }
       }
       for (const log of coinEvents) {
-        const account = log.eventName === "Pause" || log.eventName === "Unpause" ? undefined : log.args.account;
+        const account =
+          log.eventName === "Pause" || log.eventName === "Unpause" ? undefined : log.args.account;
         const affectsAll = !account || isAddressEqual(account, escrow);
         const lifted = ["UnBlacklisted", "RemovedBlackList", "Unpause"].includes(log.eventName);
         const scope = !account
@@ -155,7 +185,8 @@ export class Notifier {
     log: { eventName: string; args: Record<string, unknown>; blockNumber: bigint },
     coin: { address: Address; symbol: string; decimals: number },
   ): Promise<{ subject: string; text: string } | undefined> {
-    const money = (value: unknown) => `${formatUnits(value as bigint, coin.decimals)} ${coin.symbol}`;
+    const money = (value: unknown) =>
+      `${formatUnits(value as bigint, coin.decimals)} ${coin.symbol}`;
     const eventTime = async () =>
       (await this.#options.client.getBlock({ blockNumber: log.blockNumber })).timestamp;
 
@@ -172,11 +203,15 @@ export class Notifier {
           subject: "deposit locked",
           text:
             "The buyer's deposit is locked in the escrow contract.\n\n" +
-            `Contract address: ${escrow}\nOrder number: ${log.args.orderId}\n` +
-            `Amount: ${money(log.args.amount)}\nCoin address: ${coin.address}\n` +
+            `Contract address: ${escrow}\n` +
+            `Order number: ${log.args.orderId}\n` +
+            `Amount: ${money(log.args.amount)}\n` +
+            `Coin address: ${coin.address}\n` +
             `Delivery deadline: ${formatTime(order.deliveryDeadline)}\n` +
             `Arbiter's time to decide a dispute: ${order.arbitrationPeriod / (24 * 60 * 60)} days\n` +
-            `Buyer wallet: ${order.buyer}\nSupplier wallet: ${order.supplier}\nArbiter wallet: ${order.arbiter}\n\n` +
+            `Buyer wallet: ${order.buyer}\n` +
+            `Supplier wallet: ${order.supplier}\n` +
+            `Arbiter wallet: ${order.arbiter}\n\n` +
             "Supplier: before shipping, compare the contract and coin addresses with a source you trust, not with " +
             "this email alone. Look up the order in the contract, and check that the supplier wallet is yours and " +
             "that you accept the arbiter and the deadlines. " +
@@ -188,7 +223,8 @@ export class Notifier {
           subject: "supplier marked delivery",
           text:
             "The supplier declared this order delivered. Buyer: check the goods and compare the invoice with " +
-            `the blockchain record.\nInvoice number fingerprint: ${log.args.invoiceKey}\n` +
+            "the blockchain record.\n" +
+            `Invoice number fingerprint: ${log.args.invoiceKey}\n` +
             `Invoice document hash: ${log.args.invoiceHash}\n` +
             "Then approve the payment or open a dispute. Without either, the supplier can be paid " +
             "7 days after the second reminder.",
@@ -207,17 +243,23 @@ export class Notifier {
         return {
           subject: "dispute opened",
           text:
-            `The buyer disputed the delivery. The arbiter can decide until ${formatTime(log.args.arbitrationEndsAt as bigint)}. ` +
+            "The buyer disputed the delivery. The arbiter can decide until " +
+            `${formatTime(log.args.arbitrationEndsAt as bigint)}. ` +
             "After that, the amount is split equally.",
         };
-      case "DisputeSettled":
+      case "DisputeSettled": {
+        const decision = log.args.byArbiter
+          ? "The arbiter decided the dispute."
+          : "The arbiter did not decide in time, so the amount was split equally.";
         return {
           subject: "dispute settled",
           text:
-            `${log.args.byArbiter ? "The arbiter decided the dispute." : "The arbiter did not decide in time, so the amount was split equally."}\n` +
-            `Supplier: ${money(log.args.supplierAmount)}\nBuyer: ${money(log.args.buyerAmount)}\n` +
+            `${decision}\n` +
+            `Supplier: ${money(log.args.supplierAmount)}\n` +
+            `Buyer: ${money(log.args.buyerAmount)}\n` +
             "Each side withdraws its own share.",
         };
+      }
       default:
         return undefined;
     }
@@ -234,7 +276,9 @@ export class Notifier {
       try {
         await this.#options.send({ to, subject: message.subject, text: message.text });
       } catch (error) {
-        this.#log(`Order ${message.orderId}: email to the ${message.role} failed, will retry. ${errorText(error)}`);
+        this.#log(
+          `Order ${message.orderId}: email to the ${message.role} failed, will retry. ${errorText(error)}`,
+        );
         continue;
       }
       this.#state.pending = this.#state.pending.filter((other) => other.id !== message.id);
@@ -247,7 +291,11 @@ export class Notifier {
     const contract = { address: escrow, abi: escrowAbi } as const;
     const count = await client.readContract({ ...contract, functionName: "orderCount" });
     for (let orderId = 1n; orderId <= count; orderId++) {
-      const order = await client.readContract({ ...contract, functionName: "getOrder", args: [orderId] });
+      const order = await client.readContract({
+        ...contract,
+        functionName: "getOrder",
+        args: [orderId],
+      });
       yield [orderId, order] as const;
     }
   }
@@ -257,9 +305,17 @@ export class Notifier {
       return this.#coin;
     }
     const { client, escrow } = this.#options;
-    const address = await client.readContract({ address: escrow, abi: escrowAbi, functionName: "token" });
+    const address = await client.readContract({
+      address: escrow,
+      abi: escrowAbi,
+      functionName: "token",
+    });
     const symbol = await client.readContract({ address, abi: erc20Abi, functionName: "symbol" });
-    const decimals = await client.readContract({ address, abi: erc20Abi, functionName: "decimals" });
+    const decimals = await client.readContract({
+      address,
+      abi: erc20Abi,
+      functionName: "decimals",
+    });
     return (this.#coin = { address, symbol, decimals });
   }
 

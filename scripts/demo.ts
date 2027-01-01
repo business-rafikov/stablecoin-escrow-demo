@@ -54,7 +54,7 @@ async function fundedOrder() {
       amount: AMOUNT,
       deliveryDeadline: (await time.latest()) + 30 * DAY,
       arbitrationPeriod: 14 * DAY,
-      emails: { buyer: "buyer@example.com", supplier: "supplier@example.com", arbiter: "arbiter@example.com" },
+      emails: { buyer: "buyer@rafikov.com", supplier: "supplier@rafikov.com", arbiter: "arbiter@rafikov.com" },
     },
   );
   await escrow.write.fund([id]);

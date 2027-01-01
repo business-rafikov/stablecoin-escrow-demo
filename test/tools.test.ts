@@ -13,7 +13,7 @@ import { createOrder } from "../src/orders.ts";
 import { AMOUNT, ARBITRATION, DAY, setup } from "./helpers.ts";
 
 const NUMBER = "ACME-2027-7K9M-X2QT-4HWD-R8VB";
-const EMAILS = { buyer: "b@example.com", supplier: "s@example.com", arbiter: "a@example.com" };
+const EMAILS = { buyer: "b@rafikov.com", supplier: "s@rafikov.com", arbiter: "a@rafikov.com" };
 const tempFile = (name: string) => join(mkdtempSync(join(tmpdir(), "escrow-")), name);
 
 describe("invoice numbers", () => {
@@ -68,7 +68,7 @@ describe("contacts and order creation", () => {
 });
 
 describe("email provider", () => {
-  const env = { SMTP_HOST: "127.0.0.1", SMTP_PORT: "1", SMTP_USER: "user", SMTP_PASSWORD: "secret", SMTP_FROM: "escrow@example.com" };
+  const env = { SMTP_HOST: "127.0.0.1", SMTP_PORT: "1", SMTP_USER: "user", SMTP_PASSWORD: "secret", SMTP_FROM: "escrow@rafikov.com" };
 
   it("prints without configuration and refuses half a configuration", () => {
     assert.equal(mailerFromEnv({}), printEmail);
@@ -105,7 +105,7 @@ describe("email provider", () => {
       const send = mailerFromEnv({ ...env, SMTP_PORT: String((server.address() as { port: number }).port) });
       await send({ to: EMAILS.arbiter, subject: "Order 1", text: "Hello arbiter" });
       assert.ok(lines.includes(`AUTH PLAIN ${Buffer.from("\0user\0secret").toString("base64")}`));
-      assert.ok(lines.includes("RCPT TO:<a@example.com>"));
+      assert.ok(lines.includes("RCPT TO:<a@rafikov.com>"));
       assert.ok(lines.includes("Subject: Order 1") && lines.includes("Hello arbiter"));
       refuse = true;
       await assert.rejects(send({ to: EMAILS.buyer, subject: "x", text: "y" }), /refused|rejected/);

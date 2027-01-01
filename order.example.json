@@ -6,8 +6,8 @@
   "deliveryDays": 30,
   "arbitrationDays": 14,
   "emails": {
-    "buyer": "buyer@example.com",
-    "supplier": "supplier@example.com",
-    "arbiter": "arbiter@example.com"
+    "buyer": "buyer@rafikov.com",
+    "supplier": "supplier@rafikov.com",
+    "arbiter": "arbiter@rafikov.com"
   }
 }

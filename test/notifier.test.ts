@@ -8,7 +8,7 @@ import type { Email } from "../src/mailer.ts";
 import { Notifier } from "../src/notifier.ts";
 import { DAY, KEY_2, setup } from "./helpers.ts";
 
-const EMAILS = { buyer: "b@example.com", supplier: "s@example.com", arbiter: "a@example.com" };
+const EMAILS = { buyer: "b@rafikov.com", supplier: "s@rafikov.com", arbiter: "a@rafikov.com" };
 const EVERYONE = Object.values(EMAILS);
 
 async function start(options: { contacts?: boolean; confirmations?: bigint } = {}) {
@@ -107,7 +107,7 @@ it("retries failed emails, also after a restart, and keeps no address in its sta
   assert.deepEqual(await round(), []);
   assert.equal(notifier.pendingCount, 3);
   assert.match(logs.join("\n"), /will retry. mailbox unavailable/);
-  assert.doesNotMatch(readFileSync(statePath, "utf8"), /@example/);
+  assert.doesNotMatch(readFileSync(statePath, "utf8"), /@rafikov/);
   mail.down = false;
   const restarted = open();
   expectAll(await round(restarted), /supplier marked delivery/);

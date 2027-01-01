@@ -1,0 +1,47 @@
+PROPRIETARY SOFTWARE - ALL RIGHTS RESERVED
+
+This repository is NOT open source. It is made available only so that it can be
+reviewed. Making it available, publicly or privately, grants no licence beyond
+the limited permission below.
+
+1. Ownership
+   All contents of this repository, including source code, build scripts,
+   resources, images, translations, the synthetic dataset and documentation, are
+   the property of its publisher and are protected by copyright and other laws.
+   Third-party materials are excepted (section 5).
+
+2. Permission for review
+   You may read the contents and, only as far as a review of this software needs
+   it, make a temporary local copy and build and run it on your own devices. You
+   must delete all copies when the review ends or when the publisher asks you to.
+
+3. Not permitted
+   Without the publisher's prior written permission you may not:
+   - use any part of the contents for any purpose other than the review;
+   - copy, publish, distribute, sublicense, sell, rent or lend any part of them;
+   - modify them or create derivative works, except for local changes that the
+     review needs;
+   - include any part of them in other software, services or products;
+   - use them to train or improve machine-learning models;
+   - remove or change copyright, licence or trademark notices.
+
+4. No other rights
+   All rights not expressly granted here are reserved. No rights to patents,
+   trademarks, names or logos are granted. Rights that the law gives you and that
+   cannot be excluded, and rights you have under the terms of service of the
+   platform that hosts this repository, are not affected. A separate written
+   agreement with the publisher takes precedence over this file.
+
+5. Third-party materials
+   Third-party components in or used by this repository, such as libraries,
+   fonts, language models, database software and Docker base images, belong to
+   their owners and are subject to their own licences. Nothing in this file
+   limits the rights those licences give you.
+
+6. No warranty
+   The contents are provided "as is", without warranty of any kind. To the extent
+   permitted by law, the publisher is not liable for any damage arising from
+   them.
+
+Requests for permission: contact the publisher through the channel by which you
+were given access to this repository.

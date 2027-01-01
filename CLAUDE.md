@@ -60,4 +60,4 @@ Other commands are in `claude/operations.md`.
 | `src/` | Invoice, order, contact, email and notifier code |
 | `scripts/` | Commands: deploy, demo, order, invoice, notifier |
 | `test/` | Tests |
-| `claude/` | Decisions, specification, invoice numbers, notifications, operations, security, licence review |
+| `claude/` | Decisions, how it works, specification, code guide, invoice numbers, notifications, operations, security, licence review |

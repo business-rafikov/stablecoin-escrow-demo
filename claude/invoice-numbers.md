@@ -33,6 +33,27 @@ Leading zeros and missing hyphens are not corrected. The strict format refuses s
 
 The random part matters because fingerprints are public. Anyone can calculate the fingerprints of `INV-1` to `INV-99999` and compare. With 80 random bits that is impractical.
 
+### The pattern in the code
+
+`src/invoice.ts` checks the format with a regular expression, a compact pattern that text is compared with:
+
+```text
+^[A-Z0-9]{2,10}-\d{4}(-[0-9A-HJKMNP-TV-Z]{4}){4}$
+```
+
+| Part | Meaning | Example |
+|---|---|---|
+| `^` and `$` | The whole text must match, with nothing before or after | |
+| `[A-Z0-9]{2,10}` | Prefix of 2 to 10 capitals or digits | `ACME` |
+| `-\d{4}` | Hyphen and a 4-digit year | `-2027` |
+| `(-[0-9A-HJKMNP-TV-Z]{4}){4}` | Four groups of a hyphen and 4 characters, without I, L, O and U | `-7K9M-X2QT-4HWD-R8VB` |
+
+The pattern can't tell:
+
+- whether the last 16 characters are random. `ACME-2027-0000-0000-0000-0001` would pass, so let the tool create the numbers
+- whether the year makes sense
+- whether a permitted character is wrong, such as 8 instead of 9. The buyer's comparison with the blockchain record catches that
+
 ## When a number is used or free
 
 | Event | Number |

@@ -21,10 +21,27 @@ The "deposit locked" email contains the contract address, order number, amount, 
 
 ## How often it checks
 
-- **New events:** every 60 seconds. Change this with `POLL_SECONDS` in `.env`. All deadlines are measured in days, so a faster check brings no benefit.
+- **New events:** every 60 seconds. Change this with `POLL_SECONDS` in `.env`. All deadlines are measured in days, so a faster check brings no benefit. Ethereum itself adds a block only about every 12 seconds.
 - **Due reminders:** once an hour, or in the next round if recording one failed.
 
 The notifier keeps its own list of orders that still hold money, built from the contract's events. It asks the network only about delivered orders that still wait for the buyer. Finished orders and orders without a deposit cost no requests, which matters because network providers limit or charge for them.
+
+## Where to run it
+
+On a computer we control, because a blockchain can't send emails or keep data private.
+
+| Place | Suitable for |
+|---|---|
+| Own laptop | The demo. It stops when the laptop sleeps |
+| Small cloud server | Real use |
+| Own office server | Companies that already maintain one |
+
+- **Outgoing connections only:** it contacts the blockchain and the email provider, and doesn't need to be reachable from the internet.
+- **Protect and back up the computer:** it holds the contact list, the email password and the unsent messages.
+- **Run one copy only.** Two copies would send every email twice.
+- **If it stops,** the contract and money are not affected. It sends what it missed when it starts again.
+
+**Not built yet:** automatic restart, an alert when it stops, and a wallet for recording reminders on a public network.
 
 ## Coin freezes
 

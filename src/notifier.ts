@@ -153,13 +153,36 @@ export class Notifier {
 
   async #describe(
     log: { eventName: string; args: Record<string, unknown>; blockNumber: bigint },
-    coin: { symbol: string; decimals: number },
+    coin: { address: Address; symbol: string; decimals: number },
   ): Promise<{ subject: string; text: string } | undefined> {
     const money = (value: unknown) => `${formatUnits(value as bigint, coin.decimals)} ${coin.symbol}`;
     const eventTime = async () =>
       (await this.#options.client.getBlock({ blockNumber: log.blockNumber })).timestamp;
 
     switch (log.eventName) {
+      case "OrderFunded": {
+        const { client, escrow } = this.#options;
+        const order = await client.readContract({
+          address: escrow,
+          abi: escrowAbi,
+          functionName: "getOrder",
+          args: [log.args.orderId as bigint],
+        });
+        return {
+          subject: "deposit locked",
+          text:
+            "The buyer's deposit is locked in the escrow contract.\n\n" +
+            `Contract address: ${escrow}\nOrder number: ${log.args.orderId}\n` +
+            `Amount: ${money(log.args.amount)}\nCoin address: ${coin.address}\n` +
+            `Delivery deadline: ${formatTime(order.deliveryDeadline)}\n` +
+            `Arbiter's time to decide a dispute: ${order.arbitrationPeriod / (24 * 60 * 60)} days\n` +
+            `Buyer wallet: ${order.buyer}\nSupplier wallet: ${order.supplier}\nArbiter wallet: ${order.arbiter}\n\n` +
+            "Supplier: before shipping, compare the contract and coin addresses with a source you trust, not with " +
+            "this email alone. Look up the order in the contract, and check that the supplier wallet is yours and " +
+            "that you accept the arbiter and the deadlines. " +
+            "Mark delivery by the deadline, or the buyer can take the deposit back.",
+        };
+      }
       case "DeliveryMarked":
         return {
           subject: "supplier marked delivery",

@@ -9,12 +9,15 @@ A contract can't send email or act on its own. So the work is split:
 
 | Event | Recipients |
 |---|---|
+| Deposit locked | Buyer, supplier, arbiter |
 | Delivery marked | Buyer, supplier, arbiter |
 | Reminder 1 and 2 | Buyer, supplier, arbiter |
 | Dispute opened or settled | Buyer, supplier, arbiter |
 | Coin freeze, pause, or its end | Buyer, supplier and arbiter of each affected open order |
 
 Each recipient gets a separate email and doesn't see the other addresses.
+
+The "deposit locked" email contains the contract address, order number, amount, coin address, deadlines and all three wallets. It asks the supplier to check them before shipping **against a trusted source**, because emails can be forged.
 
 ## Coin freezes
 

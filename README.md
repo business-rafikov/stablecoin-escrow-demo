@@ -41,6 +41,7 @@ The contract refuses an order outside these ranges, so no money is deposited. Th
 
 A notifier program emails the buyer, supplier and arbiter about:
 
+- a locked deposit, with the contract address and all terms of the order
 - a delivery
 - both reminders
 - a dispute and its result
@@ -49,6 +50,29 @@ A notifier program emails the buyer, supplier and arbiter about:
 You connect your own email provider by filling in five settings. Without them, messages are only shown on screen.
 
 Email addresses are **never stored on the blockchain**, where they would be public forever. They stay in a private file on the computer that runs the notifier.
+
+## Checks before shipping
+
+Everyone in a deal needs the **contract address** and the **order number**. Neither is secret. Before shipping, the supplier should check that:
+
+- the contract address matches the one published by a source they trust, not only the one the buyer sent
+- the order is funded with the right amount and coin
+- the supplier wallet is their own
+- the arbiter and deadlines are acceptable
+
+A dishonest person could send the address of a look-alike contract with different rules.
+
+## Who launches the contract
+
+The contract is launched **once** per coin and network. Every deal is then a new order inside it. Launching gives no special rights, so anyone could do it technically.
+
+For real use, we recommend that:
+
+1. One known organisation, such as the service's operator or an arbitration company, launches the contract. It publishes the address and the readable code.
+2. An independent auditor confirms that the rules are safe.
+3. The arbiter confirms the address to buyer and supplier.
+
+This way, nobody depends on one person's word.
 
 ## What to know before relying on it
 

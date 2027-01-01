@@ -16,6 +16,8 @@ Agreed with the project owner on 1 January 2027.
 | Email provider | Any SMTP provider, by configuration only | No code change when switching provider |
 | Email recipients | Buyer, supplier and arbiter get every message, including reminders | Requested by the owner |
 | Order number | The order tool waits for the configured confirmations before storing emails | On a public network, a replaced block could otherwise attach emails to the wrong order |
+| Deposit email | All three parties get the contract address and the order's terms when the deposit is locked | The supplier and arbiter need both the address and the order number, and shouldn't hear of them only from the buyer |
+| Launching the contract | Once per coin and network. Recommended for real use: a known organisation launches it and publishes the address and readable code, an auditor reviews it, and the arbiter confirms the address | Launching gives no rights, but a look-alike contract could steal money. The arbiter alone is not enough, since their power is limited on purpose |
 | Coin freeze | The notifier warns all parties of affected open orders | The contract itself is not told about a freeze |
 | `LICENSE` | Unchanged | Suitable for a demo, see [licence-review.md](licence-review.md) |
 | Code style | Brackets around the body of every control statement, in all code | Requested by the owner. A line added later can't slip outside the condition unnoticed |

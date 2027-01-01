@@ -61,6 +61,7 @@ async function fundedOrder() {
   );
   await escrow.write.fund([id]);
   step(`Order ${id} created and 1000 dUSD locked`);
+  await notifier.run();
   return id;
 }
 

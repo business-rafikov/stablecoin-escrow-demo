@@ -9,6 +9,7 @@ export const escrowAbi = parseAbi([
   "function createOrder(address supplier, address arbiter, uint128 amount, uint40 deliveryDeadline, uint40 arbitrationPeriod) returns (uint256 orderId)",
   "function recordReminder(uint256 orderId)",
   "event OrderCreated(uint256 indexed orderId, address indexed buyer, address indexed supplier, address arbiter, uint256 amount, uint256 deliveryDeadline, uint256 arbitrationPeriod)",
+  "event OrderFunded(uint256 indexed orderId, uint256 amount)",
   "event DeliveryMarked(uint256 indexed orderId, bytes32 indexed invoiceKey, bytes32 invoiceHash)",
   "event ReminderRecorded(uint256 indexed orderId, uint256 number)",
   "event DisputeOpened(uint256 indexed orderId, uint256 arbitrationEndsAt)",

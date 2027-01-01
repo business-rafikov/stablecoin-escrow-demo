@@ -57,10 +57,39 @@ const expectAll = (emails: Email[], subject: RegExp, text = /./) => {
   }
 };
 
+/** Deposit and delivery happened since the last round. */
+const expectDepositAndDelivery = (emails: Email[]) => {
+  expectAll(emails.slice(0, 3), /deposit locked/);
+  expectAll(emails.slice(3), /supplier marked delivery/);
+};
+
+it("tells everyone the order's terms and the contract address when the deposit is locked", async () => {
+  const { s, round } = await start();
+  await s.create();
+  assert.deepEqual(await round(), []);
+  const { id, deadline } = await s.funded();
+  const emails = await round();
+  expectAll(emails, /^Order 2: deposit locked$/, /Amount: 1000\.000001 dUSD\n/);
+  const text = emails[1]!.text.toLowerCase();
+  for (const expected of [
+    `contract address: ${s.escrow.address}`,
+    `order number: ${id}`,
+    `coin address: ${s.token.address}`,
+    `delivery deadline: ${new Date(deadline * 1000).toISOString().slice(0, 16).replace("T", " ")}`,
+    "time to decide a dispute: 14 days",
+    `buyer wallet: ${s.addr(s.buyer)}`,
+    `supplier wallet: ${s.addr(s.supplier)}`,
+    `arbiter wallet: ${s.addr(s.arbiter)}`,
+  ]) {
+    assert.ok(text.includes(expected.toLowerCase()), expected);
+  }
+  assert.deepEqual(await round(), []);
+});
+
 it("emails buyer, supplier and arbiter about delivery and both reminders, once each", async () => {
   const { s, round } = await start();
   const { deliveredAt } = await s.delivered();
-  expectAll(await round(), /supplier marked delivery/);
+  expectDepositAndDelivery(await round());
   assert.deepEqual(await round(), []);
   await s.time.increaseTo(deliveredAt + 7 * DAY);
   expectAll(await round(), /reminder 1 of 2/);
@@ -114,12 +143,12 @@ it("retries failed emails, also after a restart, and keeps no address in its sta
   await s.delivered();
   mail.down = true;
   assert.deepEqual(await round(), []);
-  assert.equal(notifier.pendingCount, 3);
+  assert.equal(notifier.pendingCount, 6);
   assert.match(logs.join("\n"), /will retry. mailbox unavailable/);
   assert.doesNotMatch(readFileSync(statePath, "utf8"), /@rafikov/);
   mail.down = false;
   const restarted = open();
-  expectAll(await round(restarted), /supplier marked delivery/);
+  expectDepositAndDelivery(await round(restarted));
   assert.equal(restarted.pendingCount, 0);
 });
 
@@ -129,7 +158,7 @@ it("keeps messages for an order without contacts until they are added", async ()
   assert.deepEqual(await round(), []);
   assert.match(logs.join("\n"), /no email for the arbiter/);
   contacts.set(1n, EMAILS);
-  expectAll(await round(), /supplier marked delivery/);
+  expectDepositAndDelivery(await round());
 });
 
 it("waits for the configured number of confirmations", async () => {
@@ -137,5 +166,5 @@ it("waits for the configured number of confirmations", async () => {
   await s.delivered();
   assert.deepEqual(await round(), []);
   await s.connection.networkHelpers.mine(3);
-  expectAll(await round(), /supplier marked delivery/);
+  expectDepositAndDelivery(await round());
 });

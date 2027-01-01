@@ -1,3 +1,15 @@
+/**
+ * Watches the escrow contract and its coin, and emails the buyer, supplier and arbiter about
+ * deposits, deliveries, reminders, disputes and coin freezes.
+ *
+ * A contract cannot send emails or act on its own, so this program must keep running. It remembers
+ * its progress in the data folder, catches up after a restart and retries failed emails. With
+ * REMINDER_ACCOUNT set, it also records due reminders on the blockchain. Without email settings, it
+ * prints the messages instead.
+ *
+ * Usage: npm run notifier (stop with Ctrl+C)
+ * Needs: a running network and ESCROW_ADDRESS in .env. See .env.example for all settings.
+ */
 import { setTimeout as sleep } from "node:timers/promises";
 import { getAddress } from "viem";
 import { escrowAbi } from "../src/abi.ts";

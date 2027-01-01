@@ -1,7 +1,15 @@
+/**
+ * Launches the escrow contract. This is done once per coin and network, not once per order.
+ *
+ * Uses the coin at TOKEN_ADDRESS, or launches a worthless demo coin if that is not set. Prints the
+ * ESCROW_ADDRESS and START_BLOCK that the order tool and the notifier need in .env.
+ *
+ * Usage: npm run deploy:local
+ * Needs: a local blockchain started with "npm run node".
+ */
 import { network } from "hardhat";
 import { getAddress } from "viem";
 
-// Set TOKEN_ADDRESS to use an existing coin. Otherwise a worthless demo coin is deployed.
 const { viem } = await network.create();
 const publicClient = await viem.getPublicClient();
 const [deployer] = await viem.getWalletClients();

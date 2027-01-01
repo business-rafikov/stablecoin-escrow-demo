@@ -1,3 +1,14 @@
+/**
+ * Creates an order in the escrow contract on behalf of the buyer.
+ *
+ * Reads the terms from a JSON file and refuses to continue unless the emails of the buyer, supplier
+ * and arbiter are all present. After the configured confirmations, it stores the emails in
+ * data/contacts.json on this computer, never on the blockchain. It does not deposit any money.
+ *
+ * Usage: npm run order -- order.example.json
+ * Needs: a running network and ESCROW_ADDRESS in .env. The buyer's wallet must be managed by the
+ * connected node, as on the local chain.
+ */
 import { readFileSync } from "node:fs";
 import { erc20Abi, getAddress, parseUnits } from "viem";
 import { escrowAbi } from "../src/abi.ts";
